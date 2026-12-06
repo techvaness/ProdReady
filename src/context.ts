@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { closeSync, existsSync, fstatSync, openSync, readSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { matcher } from './glob.js';
 
@@ -62,38 +62,76 @@ export class RepoContext {
    * or build output never produces findings.
    */
   readonly files: string[];
+  /** The root with symlinks resolved, so containment checks compare real paths. */
+  private readonly realRoot: string;
   private readonly cache = new Map<string, string>();
   private readonly memo = new Map<string, unknown>();
 
   constructor(root: string, options: ContextOptions = {}) {
     this.root = path.resolve(root);
+    this.realRoot = safeRealpath(this.root) ?? this.root;
     const ignored = matcher(options.ignore ?? []);
     const listed = this.isGitRepo ? gitFiles(this) : undefined;
     this.files = (listed ?? walk(this.root)).filter((f) => !ignored(f));
   }
 
-  /** Reads a repository relative file, or `''` when it is missing or unreadable. */
+  /**
+   * The real path of a repository relative path, or `undefined` when it is missing or resolves outside the
+   * repository. A scanned repository is untrusted input: a committed symlink must never make the scan read
+   * the runner's own files (`~/.ssh`, `/proc/self/environ`) or a device such as `/dev/zero`.
+   */
+  private inside(rel: string): string | undefined {
+    const real = safeRealpath(path.join(this.root, rel));
+    if (real === undefined) return undefined;
+    const fromRoot = path.relative(this.realRoot, real);
+    if (fromRoot === '' || (!fromRoot.startsWith('..') && !path.isAbsolute(fromRoot))) return real;
+    return undefined;
+  }
+
+  /**
+   * Reads up to `limit` bytes of a repository relative file as UTF-8, or `''` when it is missing, unreadable,
+   * not a regular file or outside the repository. Only `limit` bytes are ever loaded, however large the file.
+   */
   read(rel: string, limit = 400_000): string {
     const key = `${rel}:${limit}`;
     const hit = this.cache.get(key);
     if (hit !== undefined) return hit;
-    let text: string;
-    try {
-      text = readFileSync(path.join(this.root, rel), 'utf8').slice(0, limit);
-    } catch {
-      text = '';
+    let text = '';
+    const real = this.inside(rel);
+    if (real !== undefined) {
+      let fd: number | undefined;
+      try {
+        fd = openSync(real, 'r');
+        const stat = fstatSync(fd);
+        if (stat.isFile()) {
+          const buf = Buffer.alloc(Math.min(limit, stat.size));
+          let n = 0;
+          while (n < buf.length) {
+            const got = readSync(fd, buf, n, buf.length - n, n);
+            if (got === 0) break;
+            n += got;
+          }
+          text = buf.subarray(0, n).toString('utf8');
+        }
+      } catch {
+        text = '';
+      } finally {
+        if (fd !== undefined) closeSync(fd);
+      }
     }
     this.cache.set(key, text);
     return text;
   }
 
   exists(rel: string): boolean {
-    return existsSync(path.join(this.root, rel));
+    return this.inside(rel) !== undefined;
   }
 
   isDir(rel: string): boolean {
+    const real = this.inside(rel);
+    if (real === undefined) return false;
     try {
-      return statSync(path.join(this.root, rel)).isDirectory();
+      return statSync(real).isDirectory();
     } catch {
       return false;
     }
@@ -101,8 +139,10 @@ export class RepoContext {
 
   /** Lists a directory's entries, or `[]`. */
   list(rel: string): string[] {
+    const real = this.inside(rel);
+    if (real === undefined) return [];
     try {
-      return readdirSync(path.join(this.root, rel)).sort();
+      return readdirSync(real).sort();
     } catch {
       return [];
     }
@@ -161,6 +201,14 @@ export class RepoContext {
   once<T>(key: string, compute: () => T): T {
     if (!this.memo.has(key)) this.memo.set(key, compute());
     return this.memo.get(key) as T;
+  }
+}
+
+function safeRealpath(p: string): string | undefined {
+  try {
+    return realpathSync.native(p);
+  } catch {
+    return undefined;
   }
 }
 
