@@ -8,7 +8,8 @@
 
 ## Launch follow-ups
 
-- [ ] Branch protection for `main`: require the CI checks, block direct pushes (after CI can run).
+- [x] Ruleset on the default branch: no force pushes, no deletion.
+- [ ] Add "require status checks" (the 4 test jobs and the self-scan) to the ruleset once CI can run.
 - [ ] npm trusted publishing for `release.yml` (environment `npm`), so tags publish without a token or 2FA prompt.
 - [x] 0.2.0 on npm, tagged `v0.2.0` with a moving `v0` tag; README uses `@v0`.
 - [ ] List the action on the GitHub Marketplace (needs the `v0.2.0` release).
