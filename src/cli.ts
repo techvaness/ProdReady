@@ -7,7 +7,9 @@ import { CONFIG_FILE, ConfigError, starterConfig } from './config.js';
 import { ScanError, VERSION, exitCode, scan, type FailOn } from './engine.js';
 import { json } from './reporters/json.js';
 import { markdown } from './reporters/markdown.js';
+import { html } from './reporters/html.js';
 import { pretty } from './reporters/pretty.js';
+import { sarif } from './reporters/sarif.js';
 import { builtinRules } from './rules/index.js';
 import type { ScanResult } from './types.js';
 
@@ -20,6 +22,7 @@ interface ScanFlags {
   baseline: boolean;
   updateBaseline?: boolean;
   changed?: boolean | string;
+  output?: string;
 }
 
 /** Prints a user error and exits with 2, the usage error code. */
@@ -49,9 +52,16 @@ function runScan(dir: string, opts: ScanFlags): void {
     throw e;
   }
   const format = opts.json ? 'json' : opts.format;
-  const text =
-    format === 'json' ? json(result) : format === 'markdown' ? markdown(result) : pretty(result, opts.verbose);
-  process.stdout.write(`${text}\n`);
+  const render = { json, markdown, sarif, html } as Record<string, (r: ScanResult) => string>;
+  const text = render[format]?.(result) ?? pretty(result, opts.verbose);
+  if (opts.output) {
+    writeFileSync(opts.output, `${text}\n`);
+    process.stdout.write(
+      `prodready: ${result.score}/100 (grade ${result.grade}), ${format} report written to ${opts.output}\n`,
+    );
+  } else {
+    process.stdout.write(`${text}\n`);
+  }
   process.exitCode = exitCode(result, opts.failOn);
 }
 
@@ -81,9 +91,12 @@ program
   .command('scan [path]', { isDefault: true })
   .description('scan a repository (the default command)')
   .addOption(
-    new Option('-f, --format <format>', 'output format').choices(['pretty', 'json', 'markdown']).default('pretty'),
+    new Option('-f, --format <format>', 'output format')
+      .choices(['pretty', 'json', 'markdown', 'sarif', 'html'])
+      .default('pretty'),
   )
   .option('--json', 'shorthand for --format json')
+  .option('-o, --output <file>', 'write the report to a file instead of the terminal')
   .addOption(
     new Option('--fail-on <level>', 'exit with 1 when a finding is at or above this level')
       .choices(['fail', 'warn', 'never'])

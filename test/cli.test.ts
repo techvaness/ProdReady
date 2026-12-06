@@ -72,6 +72,15 @@ describe('cli', () => {
     expect(run(makeRepo({}), '--changed').code).toBe(2);
   });
 
+  it('writes any format to a file with --output', () => {
+    const root = makeRepo(SOME_SOURCE);
+    const file = path.join(root, 'report.html');
+    const r = run(root, '-f', 'html', '-o', file, '--fail-on', 'never');
+    expect(r.out).toMatch(/html report written to/);
+    expect(readFileSync(file, 'utf8')).toContain('<!doctype html>');
+    expect(JSON.parse(run(root, '-f', 'sarif', '--fail-on', 'never').out).version).toBe('2.1.0');
+  });
+
   it('lists rules', () => {
     expect(run('--list-rules').out).toContain('ci/runs-tests');
   });
