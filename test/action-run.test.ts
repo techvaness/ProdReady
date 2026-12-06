@@ -1,7 +1,7 @@
 // Runs the action's real shell step under bash with stand-in `npx` and `gh` commands that record their calls.
 // Security audit regressions PR-01 and PR-03 (docs/security-audit.md). Each test failed before its fix.
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -30,9 +30,24 @@ function inputDefault(name: string): string {
   return m ? m[1]!.trim().replace(/^'(.*)'$/, '$1') : '';
 }
 
+/**
+ * The bash GitHub's runners use for `shell: bash`. On Windows that is Git's bash: a bare `bash` there can be the
+ * WSL launcher, which cannot see Windows paths, so it is found next to git instead. `undefined` skips the tests.
+ */
+function findBash(): string | undefined {
+  if (process.platform !== 'win32') return 'bash';
+  const exec = spawnSync('git', ['--exec-path'], { encoding: 'utf8' }).stdout?.trim();
+  if (!exec) return undefined;
+  const gitRoot = path.resolve(exec, '..', '..', '..'); // <git>/mingw64/libexec/git-core
+  return [path.join(gitRoot, 'bin', 'bash.exe'), path.join(gitRoot, 'usr', 'bin', 'bash.exe')].find((p) =>
+    existsSync(p),
+  );
+}
+const BASH = findBash();
+
 const dirs: string[] = [];
 afterEach(() => {
-  while (dirs.length) rmSync(dirs.pop() as string, { recursive: true, force: true });
+  while (dirs.length) rmSync(dirs.pop() as string, { recursive: true, force: true, maxRetries: 5 });
 });
 
 const NPX_STUB = `#!/usr/bin/env bash
@@ -86,7 +101,8 @@ function runStep(comments: unknown[]): string[] | undefined {
     PR_VERSION: inputDefault('version'),
     GH_TOKEN: 'test',
   };
-  const r = spawnSync('bash', [script], { env, encoding: 'utf8', cwd: dir });
+  if (!BASH) return undefined;
+  const r = spawnSync(BASH, [script], { env, encoding: 'utf8', cwd: dir, timeout: 60_000 });
   if (r.error) return undefined; // no bash on this machine
   return readFileSync(env.STUB_LOG, 'utf8').trim().split('\n');
 }
