@@ -112,7 +112,7 @@ function terminal(text) {
   <style>
     text { font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; white-space: pre; }
     .l { opacity: 0; animation: in .25s ease-out forwards; }
-    .typed { clip-path: inset(0 100% 0 0); animation: type 1s steps(16) .3s forwards; }
+    .typed { clip-path: inset(0 100% 0 0); animation: type 1s steps(17) .3s forwards; }
     @keyframes in { to { opacity: 1; } }
     @keyframes type { to { clip-path: inset(0 0 0 0); } }
     @media (prefers-reduced-motion: reduce) { .l, .typed { animation: none; opacity: 1; clip-path: none; } }
@@ -122,7 +122,7 @@ function terminal(text) {
   <rect y="24" width="${width}" height="12" fill="#161b22"/>
   <circle cx="22" cy="18" r="6" fill="#ff5f57"/><circle cx="42" cy="18" r="6" fill="#febc2e"/><circle cx="62" cy="18" r="6" fill="#28c840"/>
   <text x="${width / 2}" y="23" text-anchor="middle" fill="${DIM}" style="font-size:12px">~/code/acme-api</text>
-  <text x="24" y="60"><tspan fill="#3fb950">$</tspan> <tspan fill="${FG}" class="typed">npx prodready</tspan></text>
+  <text x="24" y="60"><tspan fill="#3fb950">$</tspan> <tspan fill="${FG}" class="typed">npx prodready-cli</tspan></text>
   ${body}
 </svg>
 `;

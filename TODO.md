@@ -3,7 +3,7 @@
 ## Before the first public release
 
 - [ ] Create the GitHub repository `techvaness/prodready` (public) and push.
-- [ ] Reserve the npm name: publish 0.1.0, then set up npm trusted publishing for `release.yml` (environment `npm`).
+- [ ] Publish 0.1.0 as `prodready-cli` (npm blocks `prodready` as too similar to `prod-ready`), then set up npm trusted publishing for `release.yml` (environment `npm`).
 - [ ] Turn on branch protection for `main`: require the CI checks, block direct pushes.
 - [ ] Enable GitHub Discussions and private vulnerability reporting.
 - [ ] Open the "Rule ideas waiting for someone" from the README as `good first issue` issues.

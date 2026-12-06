@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/prodready"><img alt="npm" src="https://img.shields.io/npm/v/prodready?color=3fb950&label=npm&logo=npm"></a>
+  <a href="https://www.npmjs.com/package/prodready-cli"><img alt="npm" src="https://img.shields.io/npm/v/prodready-cli?color=3fb950&label=npm&logo=npm"></a>
   <a href="https://github.com/techvaness/prodready/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/techvaness/prodready/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <img alt="Node 20+" src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white">
@@ -47,9 +47,9 @@ Most outages don't come from clever bugs. They come from boring gaps nobody noti
 ## <img src="assets/icons/quick-start.svg" width="24" height="24" alt=""> Quick start
 
 ```bash
-npx prodready              # scan the current folder
-npx prodready ../my-app    # scan another repository
-npx prodready --verbose    # also show what already passes
+npx prodready-cli              # scan the current folder
+npx prodready-cli ../my-app    # scan another repository
+npx prodready-cli --verbose    # also show what already passes
 ```
 
 No install needed. Requires Node 20 or newer.
@@ -175,8 +175,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npx prodready --format markdown --fail-on never >> "$GITHUB_STEP_SUMMARY"
-      - run: npx prodready --fail-on fail
+      - run: npx prodready-cli --format markdown --fail-on never >> "$GITHUB_STEP_SUMMARY"
+      - run: npx prodready-cli --fail-on fail
 ```
 
 > [!NOTE]
@@ -208,7 +208,7 @@ There's nothing to configure to get started. When a rule doesn't fit your projec
 <br>
 
 ```ts
-import { scan, markdown } from 'prodready';
+import { scan, markdown } from 'prodready-cli';
 
 const result = scan('.');
 console.log(result.score, result.grade); // 81 'B'

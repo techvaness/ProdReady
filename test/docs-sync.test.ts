@@ -33,3 +33,11 @@ describe('README icons', () => {
       expect(existsSync(file as string), file).toBe(true);
   });
 });
+
+describe('README commands', () => {
+  it('use the published npm package name', () => {
+    const { name } = JSON.parse(readFileSync('package.json', 'utf8')) as { name: string };
+    expect(readme).toContain(`npx ${name}`);
+    expect(readme).not.toMatch(/npx prodready(?!-cli)/);
+  });
+});

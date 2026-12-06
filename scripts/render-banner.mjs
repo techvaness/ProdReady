@@ -63,8 +63,8 @@ function banner(t) {
   </g>
   <text x="205" y="112" class="title">prodready</text>
   <text x="207" y="144" class="tag">How ready is your repo for production?</text>
-  <rect x="205" y="166" width="214" height="36" rx="8" fill="${t.pill}"/>
-  <text x="221" y="189" class="cmd">$ npx prodready<tspan class="cursor"> ▍</tspan></text>
+  <rect x="205" y="166" width="262" height="36" rx="8" fill="${t.pill}"/>
+  <text x="221" y="189" class="cmd">$ npx prodready-cli<tspan class="cursor"> ▍</tspan></text>
   ${bars}
 </svg>
 `;

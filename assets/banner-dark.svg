@@ -34,8 +34,8 @@
   </g>
   <text x="205" y="112" class="title">prodready</text>
   <text x="207" y="144" class="tag">How ready is your repo for production?</text>
-  <rect x="205" y="166" width="214" height="36" rx="8" fill="#21262d"/>
-  <text x="221" y="189" class="cmd">$ npx prodready<tspan class="cursor"> ▍</tspan></text>
+  <rect x="205" y="166" width="262" height="36" rx="8" fill="#21262d"/>
+  <text x="221" y="189" class="cmd">$ npx prodready-cli<tspan class="cursor"> ▍</tspan></text>
   
     <text x="560" y="92" class="small">git</text>
     <rect x="560" y="100" width="120" height="8" rx="4" fill="#30363d"/>

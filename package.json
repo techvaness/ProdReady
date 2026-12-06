@@ -1,8 +1,9 @@
 {
-  "name": "prodready",
+  "name": "prodready-cli",
   "version": "0.1.0",
   "description": "Scan any repository and score how ready it is for production: git hygiene, CI, tests, error tracking, health checks and more.",
   "keywords": [
+    "prodready",
     "cli",
     "production-readiness",
     "ci",
@@ -24,6 +25,7 @@
   },
   "type": "module",
   "bin": {
+    "prodready-cli": "dist/cli.js",
     "prodready": "dist/cli.js"
   },
   "main": "dist/index.js",
