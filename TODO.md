@@ -6,6 +6,9 @@
       the owner fixes it under Settings, Billing and plans, CI and the self-scan cannot run. Then re-run CI on `main`.
 - [x] 0.2.0 published on npm.
 - [x] 0.2.2 security release: on npm, tagged, `v0` moved, GitHub release and Marketplace updated.
+
+## Launch follow-ups
+
 - [x] Ruleset on the default branch: no force pushes, no deletion.
 - [ ] Add "require status checks" (the 4 test jobs and the self-scan) to the ruleset once CI can run.
 - [ ] npm trusted publishing for `release.yml` (environment `npm`), so tags publish without a token or 2FA prompt.
