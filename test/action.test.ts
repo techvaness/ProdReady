@@ -37,7 +37,7 @@ describe('action.yml', () => {
   });
 
   it('runs the published package and keeps one sticky comment', () => {
-    expect(action).toContain('prodready-cli@$PR_VERSION');
+    expect(action).toContain('prodready-cli@$version');
     expect(action).toContain('<!-- prodready -->');
     expect(action).toContain('-X PATCH');
   });

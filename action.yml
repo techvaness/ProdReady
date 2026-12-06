@@ -22,8 +22,8 @@ inputs:
     description: Write prodready.sarif for github/codeql-action/upload-sarif (true or false).
     default: 'false'
   version:
-    description: prodready-cli version to run from npm.
-    default: latest
+    description: prodready-cli version to run from npm. Empty runs the exact version released with this action, so a later npm publish never changes what an existing workflow runs.
+    default: ''
   github-token:
     description: Token used to post the pull request comment.
     default: ${{ github.token }}
@@ -62,7 +62,11 @@ runs:
         if [ "$PR_CHANGED" = "true" ] && [ -n "${GITHUB_BASE_REF:-}" ]; then
           args+=(--changed "origin/$GITHUB_BASE_REF")
         fi
-        cli() { npx --yes "prodready-cli@$PR_VERSION" "$@"; }
+        version="$PR_VERSION"
+        if [ -z "$version" ]; then
+          version=$(node -p "require(process.argv[1]).version" "$GITHUB_ACTION_PATH/package.json")
+        fi
+        cli() { npx --yes "prodready-cli@$version" "$@"; }
 
         cli "${args[@]}" --format json > "$out/report.json"
         cli "${args[@]}" --format markdown > "$out/report.md"
@@ -84,9 +88,19 @@ runs:
         fi
         if [ "$PR_COMMENT" = "true" ] && [ -n "$pr" ]; then
           { echo '<!-- prodready -->'; cat "$out/report.md"; } > "$out/comment.md"
-          existing=$(gh api "repos/$GITHUB_REPOSITORY/issues/$pr/comments" --paginate \
-            --jq '[.[] | select(.body | startswith("<!-- prodready -->")) | .id] | first // empty' 2>/dev/null \
-            | head -n 1 || true)
+          # Only a comment written by this token's own account counts: anyone can post a comment that starts
+          # with the marker, and following it would let them hide or fake the report.
+          me=$(gh api user --jq .login 2>/dev/null || true)
+          [ -n "$me" ] || me='github-actions[bot]' # what a GITHUB_TOKEN posts as; it cannot read /user
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/issues/$pr/comments" --paginate --slurp 2>/dev/null \
+            | node -e '
+                let s = "";
+                process.stdin.on("data", (d) => (s += d)).on("end", () => {
+                  const pages = s.trim() ? JSON.parse(s) : [];
+                  const mine = pages.flat().find((c) => c && c.user && c.user.login === process.argv[1]
+                    && typeof c.body === "string" && c.body.startsWith("<!-- prodready -->"));
+                  if (mine) console.log(mine.id);
+                });' "$me" || true)
           if [ -n "$existing" ]; then
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existing" -F "body=@$out/comment.md" > /dev/null \
               || echo "::warning::prodready could not update its pull request comment (token permissions?)"
