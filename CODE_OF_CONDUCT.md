@@ -11,4 +11,4 @@ This project follows the [Contributor Covenant, version 2.1](https://www.contrib
 
 ## Reporting
 
-Report unacceptable behavior privately to the maintainers through [GitHub's private reporting](https://github.com/techvaness/prodready/security/advisories/new) or by contacting @techvaness. Every report is reviewed and kept confidential. Maintainers may remove comments, commits, issues or contributors that break this code.
+Report unacceptable behavior privately to the maintainers through [GitHub's private reporting](https://github.com/techvaness/ProdReady-Cli/security/advisories/new) or by contacting @techvaness. Every report is reviewed and kept confidential. Maintainers may remove comments, commits, issues or contributors that break this code.

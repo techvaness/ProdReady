@@ -5,7 +5,7 @@ Thank you for helping! prodready is built to make contributing easy: most change
 ## Set up in two minutes
 
 ```bash
-git clone https://github.com/techvaness/prodready.git
+git clone https://github.com/techvaness/ProdReady-Cli.git
 cd prodready
 npm ci
 npm run check      # lint, typecheck and the full test suite
@@ -63,11 +63,13 @@ You need Node 20 or newer and git.
 
 ## False positives
 
-If prodready flags something that is fine, please [open a false positive report](https://github.com/techvaness/prodready/issues/new?template=false_positive.yml). Include the rule id and the smallest file layout that reproduces it. That layout becomes the regression test.
+If prodready flags something that is fine, please [open a false positive report](https://github.com/techvaness/ProdReady-Cli/issues/new?template=false_positive.yml). Include the rule id and the smallest file layout that reproduces it. That layout becomes the regression test.
 
 ## Releases
 
 Maintainers release by pushing a version tag (`v0.2.0`). The release workflow runs the full test suite first and only publishes to npm if it passes, with npm provenance.
+
+The GitHub Action runs the exact `prodready-cli` version in its own `package.json`. So move the `v0` tag that users follow only after that version is live on npm, or every workflow on `@v0` fails to install it.
 
 ## Conduct
 

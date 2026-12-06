@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.2
+
+Security release. Details and reproductions are in [docs/security-audit.md](docs/security-audit.md).
+
+- **Scanning a folder no longer runs programs from its `.git/config`** (`core.fsmonitor`, filter and diff drivers). A folder that arrived with its `.git` directory could run code on the machine that scanned it. Fresh clones were never affected.
+- The action only updates its own pull request comment, so a planted comment can no longer hide or fake the report.
+- The action runs the `prodready-cli` version released with it instead of npm's `latest`.
+- Symlinks that lead outside the scanned folder are not followed, and large files are no longer loaded whole.
+- File names can no longer inject links, images, HTML or @mentions into the Markdown report, or escape sequences into the terminal.
+- The npm publish job runs only pinned actions and tools.
+
 ## 0.2.1
 
 - The GitHub Action is listed on the Marketplace as **ProdReady Score**, and the repository moved to `techvaness/ProdReady-Cli` (old links redirect). No CLI changes.

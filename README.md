@@ -7,10 +7,10 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/prodready-cli"><img alt="npm" src="https://img.shields.io/npm/v/prodready-cli?color=3fb950&label=npm&logo=npm"></a>
-  <a href="https://github.com/techvaness/prodready/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/techvaness/prodready/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/techvaness/ProdReady-Cli/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/techvaness/ProdReady-Cli/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <img alt="Node 20+" src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white">
-  <a href="https://github.com/techvaness/prodready/issues?q=is%3Aopen+label%3A%22good+first+issue%22"><img alt="good first issues" src="https://img.shields.io/github/issues/techvaness/prodready/good%20first%20issue?color=7057ff&label=good%20first%20issues"></a>
+  <a href="https://github.com/techvaness/ProdReady-Cli/issues?q=is%3Aopen+label%3A%22good+first+issue%22"><img alt="good first issues" src="https://img.shields.io/github/issues/techvaness/ProdReady-Cli/good%20first%20issue?color=7057ff&label=good%20first%20issues"></a>
   <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-ff69b4"></a>
 </p>
 
@@ -369,12 +369,12 @@ Comment on the matching issue (or open one) so nobody duplicates work.
 
 </details>
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, conventions and how releases work. Found a false positive? That's a bug too. [Report it](https://github.com/techvaness/prodready/issues/new?template=false_positive.yml), it's the most useful feedback there is.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, conventions and how releases work. Found a false positive? That's a bug too. [Report it](https://github.com/techvaness/ProdReady-Cli/issues/new?template=false_positive.yml), it's the most useful feedback there is.
 
 ### <img src="assets/icons/contributors.svg" width="24" height="24" alt=""> Contributors
 
-<a href="https://github.com/techvaness/prodready/graphs/contributors">
-  <img alt="Contributors" src="https://contrib.rocks/image?repo=techvaness/prodready">
+<a href="https://github.com/techvaness/ProdReady-Cli/graphs/contributors">
+  <img alt="Contributors" src="https://contrib.rocks/image?repo=techvaness/ProdReady-Cli">
 </a>
 
 ## <img src="assets/icons/roadmap.svg" width="24" height="24" alt=""> Roadmap
@@ -389,7 +389,7 @@ flowchart LR
     style V3 fill:#d2992233,stroke:#d29922
 ```
 
-Have an idea that isn't here? [Start a discussion](https://github.com/techvaness/prodready/discussions).
+Have an idea that isn't here? [Start a discussion](https://github.com/techvaness/ProdReady-Cli/discussions).
 
 ## <img src="assets/icons/faq.svg" width="24" height="24" alt=""> FAQ
 
@@ -402,7 +402,7 @@ No. It reads files locally, runs read-only <code>git</code> commands, and makes 
 <details>
 <summary><b>It flagged something that's fine in my project. What do I do?</b></summary>
 <br>
-Turn the rule off or down in <code>prodready.config.json</code>, and please <a href="https://github.com/techvaness/prodready/issues/new?template=false_positive.yml">report the false positive</a> so the rule gets smarter for everyone.
+Turn the rule off or down in <code>prodready.config.json</code>, and please <a href="https://github.com/techvaness/ProdReady-Cli/issues/new?template=false_positive.yml">report the false positive</a> so the rule gets smarter for everyone.
 </details>
 
 <details>
@@ -419,8 +419,8 @@ Linters check code style and bugs inside files. prodready checks the things arou
 
 ## <img src="assets/icons/star.svg" width="24" height="24" alt=""> Star history
 
-<a href="https://star-history.com/#techvaness/prodready&Date">
-  <img alt="Star history chart" src="https://api.star-history.com/svg?repos=techvaness/prodready&type=Date" width="600">
+<a href="https://star-history.com/#techvaness/ProdReady-Cli&Date">
+  <img alt="Star history chart" src="https://api.star-history.com/svg?repos=techvaness/ProdReady-Cli&type=Date" width="600">
 </a>
 
 ## <img src="assets/icons/license.svg" width="24" height="24" alt=""> License
