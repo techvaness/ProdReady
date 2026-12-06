@@ -6,6 +6,7 @@ import { loadConfig } from './config.js';
 import { RepoContext } from './context.js';
 import { builtinRules } from './rules/index.js';
 import { score } from './score.js';
+import { printable } from './text.js';
 import type { Config, Finding, Rule, ScanResult, Status } from './types.js';
 
 const pkg = createRequire(import.meta.url)('../package.json') as { version: string };
@@ -48,7 +49,9 @@ export function scan(dir: string, options: ScanOptions = {}): ScanResult {
       let status = c.status;
       if (setting === 'warn' && status === 'FAIL') status = 'WARN';
       if (setting === 'fail' && status === 'WARN') status = 'FAIL';
-      findings.push({ ...c, status, ruleId: rule.id, area: rule.area });
+      // Messages embed repository data (file names): keep it printable for terminals and reports.
+      const clean = { message: printable(c.message), fix: printable(c.fix), file: printable(c.file) };
+      findings.push({ ...c, ...clean, status, ruleId: rule.id, area: rule.area });
     }
   }
   const known = options.baseline === false ? undefined : readBaseline(root);
