@@ -41,3 +41,10 @@ describe('README commands', () => {
     expect(readme).not.toMatch(/npx prodready(?!-cli)/);
   });
 });
+
+describe('schema.json', () => {
+  it('is up to date (run `npm run docs` to refresh it)', async () => {
+    const { configSchema } = await import('../src/docs.js');
+    expect(readFileSync('schema.json', 'utf8')).toBe(configSchema(builtinRules));
+  });
+});

@@ -26,3 +26,30 @@ export function injectRulesTable(readme: string, rules: Rule[]): string {
   if (start === -1 || end === -1) throw new Error('README is missing the rules markers');
   return `${readme.slice(0, start + RULES_START.length)}\n\n${rulesTable(rules)}\n\n${readme.slice(end)}`;
 }
+
+/** JSON Schema for prodready.config.json, so editors autocomplete rule ids and settings. */
+export function configSchema(rules: Rule[]): string {
+  const schema = {
+    $schema: 'http://json-schema.org/draft-07/schema#',
+    title: 'prodready configuration',
+    type: 'object',
+    additionalProperties: false,
+    properties: {
+      $schema: { type: 'string' },
+      rules: {
+        description: 'Turn a rule off, or report its findings as warnings or failures.',
+        type: 'object',
+        additionalProperties: false,
+        properties: Object.fromEntries(
+          rules.map((r) => [r.id, { description: `${r.title}: ${r.description}`, enum: ['off', 'warn', 'fail'] }]),
+        ),
+      },
+      ignore: {
+        description: 'Globs of files to leave out of the scan, for example "src/generated" or "*.min.js".',
+        type: 'array',
+        items: { type: 'string' },
+      },
+    },
+  };
+  return `${JSON.stringify(schema, null, 2)}\n`;
+}

@@ -25,7 +25,7 @@ export function scan(dir: string, options: ScanOptions = {}): ScanResult {
   if (!existsSync(root) || !statSync(root).isDirectory()) throw new ScanError(`Not a directory: ${root}`);
   const config = options.config ?? loadConfig(root);
   const rules = options.rules ?? builtinRules;
-  const ctx = new RepoContext(root);
+  const ctx = new RepoContext(root, { ignore: config.ignore });
   const findings: Finding[] = [];
   for (const rule of rules) {
     const setting = config.rules?.[rule.id];

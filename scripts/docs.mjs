@@ -1,7 +1,8 @@
-// Regenerates the rules table in README.md from the built rule metadata. Run: npm run docs
+// Regenerates the README rules table and schema.json from the built rule metadata. Run: npm run docs
 import { readFileSync, writeFileSync } from 'node:fs';
-import { builtinRules, injectRulesTable } from '../dist/index.js';
+import { builtinRules, configSchema, injectRulesTable } from '../dist/index.js';
 
-const file = new URL('../README.md', import.meta.url);
-writeFileSync(file, injectRulesTable(readFileSync(file, 'utf8'), builtinRules));
-console.log(`README rules table: ${builtinRules.length} rules`);
+const readme = new URL('../README.md', import.meta.url);
+writeFileSync(readme, injectRulesTable(readFileSync(readme, 'utf8'), builtinRules));
+writeFileSync(new URL('../schema.json', import.meta.url), configSchema(builtinRules));
+console.log(`README rules table and schema.json: ${builtinRules.length} rules`);

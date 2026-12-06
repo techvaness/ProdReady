@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { SOME_SOURCE, makeRepo } from './helpers.js';
@@ -41,6 +42,20 @@ describe('cli', () => {
 
   it('exits 2 on an unknown option', () => {
     expect(run('--format', 'xml').code).toBe(2);
+  });
+
+  it('init writes a starter config once and never overwrites it', () => {
+    const root = makeRepo({});
+    expect(run('init', root).out).toContain('Created prodready.config.json');
+    const file = path.join(root, 'prodready.config.json');
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toMatchObject({ rules: {}, ignore: [] });
+    writeFileSync(file, '{"rules":{"docs/license":"off"}}');
+    expect(run('init', root).out).toContain('already exists');
+    expect(readFileSync(file, 'utf8')).toBe('{"rules":{"docs/license":"off"}}');
+  });
+
+  it('accepts the explicit scan command too', () => {
+    expect(run('scan', makeRepo(SOME_SOURCE)).code).toBe(1);
   });
 
   it('lists rules', () => {

@@ -1,6 +1,8 @@
 #!/usr/bin/env node
+import { existsSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { Command, Option } from 'commander';
-import { ConfigError } from './config.js';
+import { CONFIG_FILE, ConfigError, starterConfig } from './config.js';
 import { ScanError, VERSION, exitCode, scan, type FailOn } from './engine.js';
 import { json } from './reporters/json.js';
 import { markdown } from './reporters/markdown.js';
@@ -8,11 +10,64 @@ import { pretty } from './reporters/pretty.js';
 import { builtinRules } from './rules/index.js';
 import type { ScanResult } from './types.js';
 
+interface ScanFlags {
+  format: string;
+  json?: boolean;
+  failOn: FailOn;
+  verbose?: boolean;
+  listRules?: boolean;
+}
+
+/** Prints a user error and exits with 2, the usage error code. */
+function usageError(message: string): void {
+  process.stderr.write(`prodready: ${message}\n`);
+  process.exitCode = 2;
+}
+
+function runScan(dir: string, opts: ScanFlags): void {
+  if (opts.listRules) {
+    for (const r of builtinRules) process.stdout.write(`${r.id.padEnd(36)} ${r.title}\n`);
+    return;
+  }
+  let result: ScanResult;
+  try {
+    result = scan(dir);
+  } catch (e) {
+    if (e instanceof ScanError || e instanceof ConfigError) return usageError(e.message);
+    throw e;
+  }
+  const format = opts.json ? 'json' : opts.format;
+  const text =
+    format === 'json' ? json(result) : format === 'markdown' ? markdown(result) : pretty(result, opts.verbose);
+  process.stdout.write(`${text}\n`);
+  process.exitCode = exitCode(result, opts.failOn);
+}
+
+function runInit(dir: string): void {
+  const root = path.resolve(dir);
+  if (!existsSync(root)) return usageError(`Not a directory: ${root}`);
+  const file = path.join(root, CONFIG_FILE);
+  if (existsSync(file)) {
+    process.stdout.write(`${CONFIG_FILE} already exists; nothing changed.\n`);
+    return;
+  }
+  writeFileSync(file, starterConfig());
+  process.stdout.write(
+    `Created ${CONFIG_FILE}.\n\n` +
+      '  "rules":  turn a rule "off", or set it to "warn" or "fail"\n' +
+      '  "ignore": globs of files to leave out, for example "src/generated" or "*.min.js"\n\n' +
+      'Run `prodready --list-rules` to see every rule id.\n',
+  );
+}
+
 const program = new Command()
   .name('prodready')
   .description('Score how ready a repository is for production.')
-  .version(VERSION)
-  .argument('[path]', 'repository to scan', '.')
+  .version(VERSION);
+
+program
+  .command('scan [path]', { isDefault: true })
+  .description('scan a repository (the default command)')
   .addOption(
     new Option('-f, --format <format>', 'output format').choices(['pretty', 'json', 'markdown']).default('pretty'),
   )
@@ -24,33 +79,16 @@ const program = new Command()
   )
   .option('-v, --verbose', 'show passing checks too')
   .option('--list-rules', 'list every rule and exit')
-  .action(
-    (dir: string, opts: { format: string; json?: boolean; failOn: FailOn; verbose?: boolean; listRules?: boolean }) => {
-      if (opts.listRules) {
-        for (const r of builtinRules) process.stdout.write(`${r.id.padEnd(32)} ${r.title}\n`);
-        return;
-      }
-      let result: ScanResult;
-      try {
-        result = scan(dir);
-      } catch (e) {
-        if (e instanceof ScanError || e instanceof ConfigError) {
-          process.stderr.write(`prodready: ${e.message}\n`);
-          process.exitCode = 2;
-          return;
-        }
-        throw e;
-      }
-      const format = opts.json ? 'json' : opts.format;
-      const text =
-        format === 'json' ? json(result) : format === 'markdown' ? markdown(result) : pretty(result, opts.verbose);
-      process.stdout.write(`${text}\n`);
-      process.exitCode = exitCode(result, opts.failOn);
-    },
-  );
+  .action((dir: string | undefined, opts: ScanFlags) => runScan(dir ?? '.', opts));
+
+program
+  .command('init [path]')
+  .description(`create a starter ${CONFIG_FILE}`)
+  .action((dir: string | undefined) => runInit(dir ?? '.'));
 
 program.exitOverride((err) => {
   process.exit(err.exitCode === 0 ? 0 : 2);
 });
+for (const cmd of program.commands) cmd.exitOverride((err) => process.exit(err.exitCode === 0 ? 0 : 2));
 
 program.parse();

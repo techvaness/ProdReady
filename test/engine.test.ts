@@ -76,6 +76,19 @@ describe('loadConfig', () => {
     expect(() => loadConfig(makeRepo({ 'prodready.config.json': '{"rules":{"x":"loud"}}' }))).toThrow(ConfigError);
   });
 
+  it('reads ignore globs and rejects anything but strings', () => {
+    expect(loadConfig(makeRepo({ 'prodready.config.json': '{"ignore":["src/gen"]}' }))).toEqual({
+      ignore: ['src/gen'],
+    });
+    expect(() => loadConfig(makeRepo({ 'prodready.config.json': '{"ignore":"src"}' }))).toThrow(ConfigError);
+    expect(() => loadConfig(makeRepo({ 'prodready.config.json': '{"ignore":[1]}' }))).toThrow(ConfigError);
+  });
+
+  it('accepts the $schema key the starter config writes', async () => {
+    const { starterConfig } = await import('../src/config.js');
+    expect(loadConfig(makeRepo({ 'prodready.config.json': starterConfig() }))).toEqual({ rules: {}, ignore: [] });
+  });
+
   it('returns an empty config when there is none', () => {
     expect(loadConfig(makeRepo({}))).toEqual({});
   });

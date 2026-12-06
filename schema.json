@@ -1,0 +1,177 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "prodready configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "rules": {
+      "description": "Turn a rule off, or report its findings as warnings or failures.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "git/repo": {
+          "description": "Version control with a remote: Work that only exists on one machine is one disk failure away from being lost.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "git/dirty-tree": {
+          "description": "Clean working tree: Uncommitted changes are invisible to reviewers, CI and backups.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "git/unpushed": {
+          "description": "Commits are pushed: Commits that are not on a remote are not backed up and not reviewed.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "git/branches": {
+          "description": "No branch sprawl: Many half-finished branches are how work gets lost or merged in a broken state.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "git/huge-commits": {
+          "description": "Reviewable commits: Commits that add thousands of lines (lockfiles and generated files aside) cannot be reviewed or reverted safely.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "ci/present": {
+          "description": "CI pipeline exists: Without CI, nothing stops a broken change from reaching production.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "ci/runs-tests": {
+          "description": "CI runs the tests: A pipeline that only builds will happily ship code that fails its own tests.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "ci/deploy-gated": {
+          "description": "Deploys wait for tests: A deploy that does not wait for tests ships whatever was pushed, green or not.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "ci/no-swallowed-failures": {
+          "description": "Test failures are not hidden: `|| true` and `continue-on-error` turn a red build green without fixing anything.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "tests/per-unit": {
+          "description": "Every app has tests: Code without tests breaks silently the next time someone changes it.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "tests/e2e": {
+          "description": "End-to-end tests: Unit tests pass while the login page is broken; end-to-end tests catch what users see.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "observability/error-tracker": {
+          "description": "Error tracking: Without an error tracker, you learn about crashes from angry users instead of alerts.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "observability/dsn-documented": {
+          "description": "Error tracker is configured: An installed tracker with an empty DSN is silently switched off.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "observability/health-endpoint": {
+          "description": "Health endpoint: Load balancers, deploys and uptime monitors need a cheap URL that says the app is alive.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "observability/structured-logger": {
+          "description": "Structured logging: JSON logs with a request id are searchable during an incident; console.log is not.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "security/env-ignored": {
+          "description": "Secrets stay out of git: A committed .env file leaks every key in it to anyone who can read the repository, forever.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "security/lockfile": {
+          "description": "Dependencies are locked: Without a lockfile every install can pull a different, possibly compromised, version.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "docs/readme": {
+          "description": "README: The README is how the next person (or you in six months) learns to run and deploy the project.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "docs/license": {
+          "description": "License: Code without a license cannot legally be used or contributed to by anyone else.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        }
+      }
+    },
+    "ignore": {
+      "description": "Globs of files to leave out of the scan, for example \"src/generated\" or \"*.min.js\".",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

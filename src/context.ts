@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { matcher } from './glob.js';
 
 /** Folders that never hold first-party source: dependencies, build output, caches, native shells. */
 export const SKIP_DIRS = new Set([
@@ -39,6 +40,11 @@ const MANIFESTS = ['package.json', 'composer.json', 'pyproject.toml', 'requireme
 const UNIT_MANIFESTS = ['package.json', 'composer.json', 'pyproject.toml', 'go.mod'];
 const MAX_FILES = 50_000;
 
+export interface ContextOptions {
+  /** Globs of files to leave out of the scan (see `globToRegExp`). */
+  ignore?: readonly string[];
+}
+
 export interface GitResult {
   ok: boolean;
   stdout: string;
@@ -50,14 +56,20 @@ export interface GitResult {
  */
 export class RepoContext {
   readonly root: string;
-  /** Every file outside SKIP_DIRS, repository relative. */
+  /**
+   * Every file outside SKIP_DIRS and the configured ignore globs, repository relative. In a git repository
+   * this is the tracked files plus untracked ones that git does not ignore, so a local, git-ignored `.env`
+   * or build output never produces findings.
+   */
   readonly files: string[];
   private readonly cache = new Map<string, string>();
   private readonly memo = new Map<string, unknown>();
 
-  constructor(root: string) {
+  constructor(root: string, options: ContextOptions = {}) {
     this.root = path.resolve(root);
-    this.files = walk(this.root);
+    const ignored = matcher(options.ignore ?? []);
+    const listed = this.isGitRepo ? gitFiles(this) : undefined;
+    this.files = (listed ?? walk(this.root)).filter((f) => !ignored(f));
   }
 
   /** Reads a repository relative file, or `''` when it is missing or unreadable. */
@@ -171,6 +183,24 @@ export function extname(rel: string): string {
   return i <= 0 ? '' : name.slice(i);
 }
 
+function skippedDir(name: string): boolean {
+  return SKIP_DIRS.has(name) || (name.startsWith('.') && !KEEP_HIDDEN.has(name));
+}
+
+/** Tracked plus untracked, not ignored files, filtered like the walk. `undefined` when git cannot list them. */
+function gitFiles(ctx: RepoContext): string[] | undefined {
+  const r = ctx.git(['ls-files', '-z', '--cached', '--others', '--exclude-standard']);
+  if (!r.ok) return undefined;
+  const seen = new Set<string>();
+  for (const f of r.stdout.split(String.fromCharCode(0))) {
+    if (!f || seen.has(f) || seen.size >= MAX_FILES) continue;
+    if (f.split('/').slice(0, -1).some(skippedDir)) continue;
+    if (!existsSync(path.join(ctx.root, f))) continue; // deleted but not yet committed
+    seen.add(f);
+  }
+  return [...seen].sort();
+}
+
 function walk(root: string): string[] {
   const out: string[] = [];
   const stack: string[] = [''];
@@ -185,8 +215,7 @@ function walk(root: string): string[] {
     for (const e of entries) {
       const child = join(rel, e.name);
       if (e.isDirectory()) {
-        const skip = SKIP_DIRS.has(e.name) || (e.name.startsWith('.') && !KEEP_HIDDEN.has(e.name));
-        if (!skip) stack.push(child);
+        if (!skippedDir(e.name)) stack.push(child);
       } else if (e.isFile()) {
         out.push(child);
       }

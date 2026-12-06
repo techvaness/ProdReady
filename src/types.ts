@@ -40,6 +40,8 @@ export type RuleSetting = 'off' | 'warn' | 'fail';
 
 export interface Config {
   rules?: Record<string, RuleSetting>;
+  /** Globs of files to leave out of the scan, for example generated code or vendored fixtures. */
+  ignore?: string[];
 }
 
 export interface AreaScore {
