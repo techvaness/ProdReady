@@ -1,0 +1,196 @@
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import path from 'node:path';
+
+/** Folders that never hold first-party source: dependencies, build output, caches, native shells. */
+export const SKIP_DIRS = new Set([
+  'node_modules',
+  'vendor',
+  '.git',
+  'dist',
+  'build',
+  '.next',
+  'coverage',
+  'out',
+  '.turbo',
+  '.expo',
+  'storage',
+  'cache',
+  'release',
+  'public',
+  '.venv',
+  'venv',
+  '__pycache__',
+  '.nuxt',
+  'Pods',
+  'android',
+  'ios',
+  '.gradle',
+  'target',
+  'bin',
+  'obj',
+  'legacy',
+  'tmp',
+  '.cache',
+]);
+/** Hidden folders that are still worth walking. */
+const KEEP_HIDDEN = new Set(['.github', '.maestro']);
+const MANIFESTS = ['package.json', 'composer.json', 'pyproject.toml', 'requirements.txt', 'go.mod'];
+const UNIT_MANIFESTS = ['package.json', 'composer.json', 'pyproject.toml', 'go.mod'];
+const MAX_FILES = 50_000;
+
+export interface GitResult {
+  ok: boolean;
+  stdout: string;
+}
+
+/**
+ * Everything a rule may look at, gathered once per scan.
+ * Paths are repository relative with forward slashes; `''` is the root.
+ */
+export class RepoContext {
+  readonly root: string;
+  /** Every file outside SKIP_DIRS, repository relative. */
+  readonly files: string[];
+  private readonly cache = new Map<string, string>();
+  private readonly memo = new Map<string, unknown>();
+
+  constructor(root: string) {
+    this.root = path.resolve(root);
+    this.files = walk(this.root);
+  }
+
+  /** Reads a repository relative file, or `''` when it is missing or unreadable. */
+  read(rel: string, limit = 400_000): string {
+    const key = `${rel}:${limit}`;
+    const hit = this.cache.get(key);
+    if (hit !== undefined) return hit;
+    let text: string;
+    try {
+      text = readFileSync(path.join(this.root, rel), 'utf8').slice(0, limit);
+    } catch {
+      text = '';
+    }
+    this.cache.set(key, text);
+    return text;
+  }
+
+  exists(rel: string): boolean {
+    return existsSync(path.join(this.root, rel));
+  }
+
+  isDir(rel: string): boolean {
+    try {
+      return statSync(path.join(this.root, rel)).isDirectory();
+    } catch {
+      return false;
+    }
+  }
+
+  /** Lists a directory's entries, or `[]`. */
+  list(rel: string): string[] {
+    try {
+      return readdirSync(path.join(this.root, rel)).sort();
+    } catch {
+      return [];
+    }
+  }
+
+  /** Runs a read-only git command in the repository. Never throws. */
+  git(args: string[]): GitResult {
+    try {
+      const stdout = execFileSync('git', args, {
+        cwd: this.root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+        timeout: 60_000,
+        maxBuffer: 32 * 1024 * 1024,
+      });
+      return { ok: true, stdout: stdout.trim() };
+    } catch {
+      return { ok: false, stdout: '' };
+    }
+  }
+
+  get isGitRepo(): boolean {
+    return this.once('isGitRepo', () => this.git(['rev-parse', '--is-inside-work-tree']).ok);
+  }
+
+  /** Concatenated dependency manifests of a unit (app or package) folder. */
+  manifest(unit: string): string {
+    let text = MANIFESTS.map((m) => this.read(join(unit, m))).join('\n');
+    if (unit !== '' && !text.trim()) text = this.read('package.json');
+    return text;
+  }
+
+  /**
+   * The deployable units of the repository: each `apps/*`, `packages/*` or `services/*` folder with
+   * a manifest in a monorepo, otherwise the root (plus `resources/js` in a Laravel app).
+   */
+  get units(): string[] {
+    return this.once('units', () => {
+      const units: string[] = [];
+      for (const group of ['apps', 'packages', 'services']) {
+        for (const d of this.list(group)) {
+          const unit = `${group}/${d}`;
+          if (this.isDir(unit) && UNIT_MANIFESTS.some((m) => this.exists(join(unit, m)))) {
+            units.push(unit);
+          }
+        }
+      }
+      if (units.length) return units;
+      const result = [''];
+      if (this.exists('artisan') && this.isDir('resources/js')) result.push('resources/js');
+      return result;
+    });
+  }
+
+  /** Memoises a derived value for the lifetime of the scan, so rules can share work. */
+  once<T>(key: string, compute: () => T): T {
+    if (!this.memo.has(key)) this.memo.set(key, compute());
+    return this.memo.get(key) as T;
+  }
+}
+
+export function join(...parts: string[]): string {
+  return parts.filter(Boolean).join('/');
+}
+
+export function basename(rel: string): string {
+  return rel.slice(rel.lastIndexOf('/') + 1);
+}
+
+export function dirname(rel: string): string {
+  const i = rel.lastIndexOf('/');
+  return i === -1 ? '' : rel.slice(0, i);
+}
+
+export function extname(rel: string): string {
+  const name = basename(rel);
+  const i = name.lastIndexOf('.');
+  return i <= 0 ? '' : name.slice(i);
+}
+
+function walk(root: string): string[] {
+  const out: string[] = [];
+  const stack: string[] = [''];
+  while (stack.length && out.length < MAX_FILES) {
+    const rel = stack.pop() as string;
+    let entries;
+    try {
+      entries = readdirSync(path.join(root, rel), { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const e of entries) {
+      const child = join(rel, e.name);
+      if (e.isDirectory()) {
+        const skip = SKIP_DIRS.has(e.name) || (e.name.startsWith('.') && !KEEP_HIDDEN.has(e.name));
+        if (!skip) stack.push(child);
+      } else if (e.isFile()) {
+        out.push(child);
+      }
+    }
+  }
+  return out.sort();
+}

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="260" viewBox="0 0 900 260" role="img" aria-label="prodready: score how ready your repository is for production">
+  <style>
+    .title { font: 800 52px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #e6edf3; letter-spacing: -1.5px; }
+    .tag { font: 400 18px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #8b949e; }
+    .small { font: 600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8b949e; }
+    .cmd { font: 600 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #e6edf3; }
+    .grade { font: 800 46px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #e6edf3; }
+    .num { font: 600 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8b949e; }
+    .arc { stroke-dasharray: 389.6; stroke-dashoffset: 389.6; animation: fill 1.6s cubic-bezier(.2,.8,.2,1) .2s forwards; }
+    .bar { transform-box: fill-box; transform-origin: left; transform: scaleX(0); animation: grow .9s cubic-bezier(.2,.8,.2,1) forwards; }
+    .pop { opacity: 0; animation: pop .5s ease-out 1.4s forwards; }
+    .cursor { animation: blink 1s steps(1) infinite; }
+    @keyframes fill { to { stroke-dashoffset: 31.2; } }
+    @keyframes grow { to { transform: scaleX(1); } }
+    @keyframes pop { to { opacity: 1; } }
+    @keyframes blink { 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .arc { animation: none; stroke-dashoffset: 31.2; }
+      .bar { animation: none; transform: none; }
+      .pop { animation: none; opacity: 1; }
+      .cursor { animation: none; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#161b22"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f85149"/><stop offset=".45" stop-color="#d29922"/><stop offset="1" stop-color="#3fb950"/></linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="899" height="259" rx="16" fill="url(#bg)" stroke="#30363d"/>
+  <g transform="translate(110 130)">
+    <circle r="62" fill="none" stroke="#30363d" stroke-width="12"/>
+    <circle r="62" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round" class="arc" transform="rotate(-90)"/>
+    <text class="grade pop" text-anchor="middle" y="10">A</text>
+    <text class="num pop" text-anchor="middle" y="34">92/100</text>
+  </g>
+  <text x="205" y="112" class="title">prodready</text>
+  <text x="207" y="144" class="tag">How ready is your repo for production?</text>
+  <rect x="205" y="166" width="214" height="36" rx="8" fill="#21262d"/>
+  <text x="221" y="189" class="cmd">$ npx prodready<tspan class="cursor"> ▍</tspan></text>
+  
+    <text x="560" y="92" class="small">git</text>
+    <rect x="560" y="100" width="120" height="8" rx="4" fill="#30363d"/>
+    <rect x="560" y="100" width="108" height="8" rx="4" fill="url(#g)" class="bar" style="animation-delay:0.3s"/>
+    <text x="725" y="92" class="small">ci</text>
+    <rect x="725" y="100" width="120" height="8" rx="4" fill="#30363d"/>
+    <rect x="725" y="100" width="120" height="8" rx="4" fill="url(#g)" class="bar" style="animation-delay:0.42s"/>
+    <text x="560" y="136" class="small">tests</text>
+    <rect x="560" y="144" width="120" height="8" rx="4" fill="#30363d"/>
+    <rect x="560" y="144" width="90" height="8" rx="4" fill="url(#g)" class="bar" style="animation-delay:0.54s"/>
+    <text x="725" y="136" class="small">observability</text>
+    <rect x="725" y="144" width="120" height="8" rx="4" fill="#30363d"/>
+    <rect x="725" y="144" width="102" height="8" rx="4" fill="url(#g)" class="bar" style="animation-delay:0.6599999999999999s"/>
+    <text x="560" y="180" class="small">security</text>
+    <rect x="560" y="188" width="120" height="8" rx="4" fill="#30363d"/>
+    <rect x="560" y="188" width="120" height="8" rx="4" fill="url(#g)" class="bar" style="animation-delay:0.78s"/>
+    <text x="725" y="180" class="small">docs</text>
+    <rect x="725" y="188" width="120" height="8" rx="4" fill="#30363d"/>
+    <rect x="725" y="188" width="120" height="8" rx="4" fill="url(#g)" class="bar" style="animation-delay:0.8999999999999999s"/>
+</svg>

@@ -1,0 +1,28 @@
+name: 💡 Rule idea
+description: Suggest a new check
+labels: [rule idea]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [git, ci, tests, observability, security, docs]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What goes wrong in production without it?
+    validations:
+      required: true
+  - type: textarea
+    id: detect
+    attributes:
+      label: How could prodready detect it?
+      description: Files, patterns or git commands to look at.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I would like to build this rule myself

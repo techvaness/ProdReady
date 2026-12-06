@@ -1,0 +1,10 @@
+export { scan, exitCode, ScanError, VERSION, type ScanOptions, type FailOn } from './engine.js';
+export { RepoContext } from './context.js';
+export { loadConfig, ConfigError } from './config.js';
+export { builtinRules } from './rules/index.js';
+export { score, AREA_WEIGHTS } from './score.js';
+export { pretty } from './reporters/pretty.js';
+export { json } from './reporters/json.js';
+export { markdown } from './reporters/markdown.js';
+export * from './types.js';
+export { rulesTable, injectRulesTable, AREA_ICONS } from './docs.js';

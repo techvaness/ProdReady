@@ -1,0 +1,20 @@
+name: 🐛 Bug report
+description: prodready crashed or behaved wrongly
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command you ran
+      placeholder: npx prodready --verbose
+  - type: input
+    id: env
+    attributes:
+      label: prodready version, Node version and OS
+      placeholder: 0.1.0, Node 22, Windows 11

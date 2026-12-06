@@ -1,0 +1,39 @@
+import { AREAS, type ScanResult, type Status } from '../types.js';
+
+const EMOJI: Record<Status, string> = { FAIL: '🔴', WARN: '🟡', INFO: '🔵', PASS: '🟢' };
+
+function escape(text: string): string {
+  return text.replace(/\|/g, '\\|').replace(/\n/g, ' ');
+}
+
+/** Markdown report for pull request comments and job summaries. */
+export function markdown(result: ScanResult): string {
+  const out: string[] = [];
+  out.push(`## prodready: ${result.score}/100 (grade ${result.grade})`);
+  out.push('');
+  out.push('| Area | Score | Fail | Warn | Pass |');
+  out.push('| :-- | --: | --: | --: | --: |');
+  for (const a of result.areas) {
+    if (a.score === null) continue;
+    out.push(`| ${a.area} | ${a.score} | ${a.fail} | ${a.warn} | ${a.pass} |`);
+  }
+  const issues = result.findings.filter((f) => f.status === 'FAIL' || f.status === 'WARN');
+  out.push('');
+  if (!issues.length) {
+    out.push('All checks pass. 🎉');
+    return out.join('\n');
+  }
+  out.push('<details open><summary><b>What to fix</b></summary>');
+  out.push('');
+  out.push('| | Rule | Finding | Fix |');
+  out.push('| :-: | :-- | :-- | :-- |');
+  for (const area of AREAS) {
+    for (const f of issues.filter((i) => i.area === area)) {
+      const where = f.file ? ` (\`${f.file}${f.line ? `:${f.line}` : ''}\`)` : '';
+      out.push(`| ${EMOJI[f.status]} | \`${f.ruleId}\` | ${escape(f.message)}${where} | ${escape(f.fix ?? '')} |`);
+    }
+  }
+  out.push('');
+  out.push('</details>');
+  return out.join('\n');
+}

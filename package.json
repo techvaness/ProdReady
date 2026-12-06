@@ -1,0 +1,64 @@
+{
+  "name": "prodready",
+  "version": "0.1.0",
+  "description": "Scan any repository and score how ready it is for production: git hygiene, CI, tests, error tracking, health checks and more.",
+  "keywords": [
+    "cli",
+    "production-readiness",
+    "ci",
+    "devops",
+    "sre",
+    "observability",
+    "code-quality",
+    "github-action"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "prodready": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run lint && npm run typecheck && npm test",
+    "prepublishOnly": "npm run check && npm run build",
+    "assets": "npm run build && node scripts/render-banner.mjs && node scripts/render-demo.mjs",
+    "docs": "npm run build && node scripts/docs.mjs"
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "picocolors": "^1.1.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

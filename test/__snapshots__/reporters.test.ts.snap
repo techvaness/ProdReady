@@ -1,0 +1,20 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`reporters > markdown lists what to fix and escapes table pipes 1`] = `
+"## prodready: 36/100 (grade F)
+
+| Area | Score | Fail | Warn | Pass |
+| :-- | --: | --: | --: | --: |
+| ci | 0 | 1 | 0 | 0 |
+| tests | 50 | 0 | 1 | 0 |
+| docs | 100 | 0 | 0 | 1 |
+
+<details open><summary><b>What to fix</b></summary>
+
+| | Rule | Finding | Fix |
+| :-: | :-- | :-- | :-- |
+| 🔴 | \`ci/present\` | No CI \\| at all | Add one. |
+| 🟡 | \`tests/e2e\` | No e2e. (\`e2e:3\`) |  |
+
+</details>"
+`;

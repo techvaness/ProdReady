@@ -1,0 +1,31 @@
+name: 🎯 False positive
+description: prodready flagged something that is fine
+labels: [false positive]
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: Rule id
+      placeholder: ci/runs-tests
+    validations:
+      required: true
+  - type: textarea
+    id: finding
+    attributes:
+      label: What prodready printed
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it is fine
+      description: What does your project do instead?
+    validations:
+      required: true
+  - type: textarea
+    id: layout
+    attributes:
+      label: Smallest file layout that reproduces it
+      description: Just the relevant files and lines. This becomes the regression test.
+      render: text
