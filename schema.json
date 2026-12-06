@@ -132,6 +132,14 @@
             "fail"
           ]
         },
+        "observability/graceful-shutdown": {
+          "description": "Graceful shutdown: Every deploy stops the old process with SIGTERM. Without a handler, requests in flight are cut off and users see errors.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
         "security/env-ignored": {
           "description": "Secrets stay out of git: A committed .env file leaks every key in it to anyone who can read the repository, forever.",
           "enum": [
@@ -142,6 +150,46 @@
         },
         "security/lockfile": {
           "description": "Dependencies are locked: Without a lockfile every install can pull a different, possibly compromised, version.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "security/committed-secrets": {
+          "description": "No secrets in the code: A key in the repository is a key for everyone who can read it, in every clone and fork, forever.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "security/public-env-secret": {
+          "description": "No secrets in browser variables: NEXT_PUBLIC_, VITE_ and similar variables are copied into the JavaScript every visitor downloads. A secret there is public.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "security/mass-assignment": {
+          "description": "Models guard mass assignment: A Laravel model with `$guarded = []` lets a request set any column, such as is_admin or balance, unless every input is filtered.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "security/debug-hardcoded": {
+          "description": "Debug mode is not hard-coded on: Debug pages print stack traces, queries and environment values to anyone who triggers an error.",
+          "enum": [
+            "off",
+            "warn",
+            "fail"
+          ]
+        },
+        "security/shell-interpolation": {
+          "description": "No shell commands built from strings: A shell command built by pasting in values runs whatever those values contain. One unescaped filename is enough.",
           "enum": [
             "off",
             "warn",

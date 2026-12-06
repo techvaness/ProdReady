@@ -126,4 +126,53 @@ export const obsStructuredLogger: Rule = {
   },
 };
 
-export const observabilityRules = [obsErrorTracker, obsDsnDocumented, obsHealthEndpoint, obsStructuredLogger];
+/** Node server frameworks that keep a process alive and need to drain connections on deploy. */
+const SERVER_DEPS = ['express', 'fastify', 'koa', 'hono', '@hapi/hapi', '@nestjs/core', 'restify', 'polka'];
+/** Libraries that handle shutdown signals for you. */
+const SHUTDOWN_DEPS = ['@godaddy/terminus', 'http-terminator', 'close-with-grace', 'lightship', 'stoppable'];
+const SHUTDOWN_RE = /SIGTERM|enableShutdownHooks|beforeApplicationShutdown|onApplicationShutdown/;
+
+export const obsGracefulShutdown: Rule = {
+  id: 'observability/graceful-shutdown',
+  area: 'observability',
+  title: 'Graceful shutdown',
+  description:
+    'Every deploy stops the old process with SIGTERM. Without a handler, requests in flight are cut off and users see errors.',
+  run(ctx) {
+    const out: Check[] = [];
+    for (const unit of ctx.units) {
+      const manifest = ctx.read(unit ? `${unit}/package.json` : 'package.json');
+      if (!SERVER_DEPS.some((d) => manifest.includes(`"${d}"`))) continue;
+      if (SHUTDOWN_DEPS.some((d) => manifest.includes(`"${d}"`))) {
+        out.push({ status: 'PASS', message: `${unit || '(root)'}: shutdown is handled by a library.` });
+        continue;
+      }
+      const handled = ctx.files.some(
+        (f) =>
+          (!unit || f.startsWith(`${unit}/`)) &&
+          /\.(m?[jt]s|cjs)$/.test(f) &&
+          !isTestFile(f) &&
+          SHUTDOWN_RE.test(ctx.read(f, 200_000)),
+      );
+      out.push(
+        handled
+          ? { status: 'PASS', message: `${unit || '(root)'}: handles SIGTERM.` }
+          : {
+              status: 'WARN',
+              message: `${unit || '(root)'}: Node server with no SIGTERM handler.`,
+              fix: "On process.on('SIGTERM'), stop accepting connections, finish open requests, close the database, then exit.",
+              file: unit || undefined,
+            },
+      );
+    }
+    return out;
+  },
+};
+
+export const observabilityRules = [
+  obsErrorTracker,
+  obsDsnDocumented,
+  obsHealthEndpoint,
+  obsStructuredLogger,
+  obsGracefulShutdown,
+];

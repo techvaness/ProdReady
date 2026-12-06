@@ -1,5 +1,6 @@
 import type { Rule } from '../types.js';
 import { ciRules } from './ci.js';
+import { codeSecurityRules } from './code-security.js';
 import { docsRules } from './docs.js';
 import { gitRules } from './git.js';
 import { observabilityRules } from './observability.js';
@@ -13,5 +14,6 @@ export const builtinRules: Rule[] = [
   ...testRules,
   ...observabilityRules,
   ...securityRules,
+  ...codeSecurityRules,
   ...docsRules,
 ];

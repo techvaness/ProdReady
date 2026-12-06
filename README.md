@@ -111,8 +111,14 @@ pie showData
 | <img src="assets/icons/area-observability.svg" width="16" height="16" alt=""> observability | `observability/dsn-documented`<br>Error tracker is configured | An installed tracker with an empty DSN is silently switched off. |
 | <img src="assets/icons/area-observability.svg" width="16" height="16" alt=""> observability | `observability/health-endpoint`<br>Health endpoint | Load balancers, deploys and uptime monitors need a cheap URL that says the app is alive. |
 | <img src="assets/icons/area-observability.svg" width="16" height="16" alt=""> observability | `observability/structured-logger`<br>Structured logging | JSON logs with a request id are searchable during an incident; console.log is not. |
+| <img src="assets/icons/area-observability.svg" width="16" height="16" alt=""> observability | `observability/graceful-shutdown`<br>Graceful shutdown | Every deploy stops the old process with SIGTERM. Without a handler, requests in flight are cut off and users see errors. |
 | <img src="assets/icons/area-security.svg" width="16" height="16" alt=""> security | `security/env-ignored`<br>Secrets stay out of git | A committed .env file leaks every key in it to anyone who can read the repository, forever. |
 | <img src="assets/icons/area-security.svg" width="16" height="16" alt=""> security | `security/lockfile`<br>Dependencies are locked | Without a lockfile every install can pull a different, possibly compromised, version. |
+| <img src="assets/icons/area-security.svg" width="16" height="16" alt=""> security | `security/committed-secrets`<br>No secrets in the code | A key in the repository is a key for everyone who can read it, in every clone and fork, forever. |
+| <img src="assets/icons/area-security.svg" width="16" height="16" alt=""> security | `security/public-env-secret`<br>No secrets in browser variables | NEXT_PUBLIC_, VITE_ and similar variables are copied into the JavaScript every visitor downloads. A secret there is public. |
+| <img src="assets/icons/area-security.svg" width="16" height="16" alt=""> security | `security/mass-assignment`<br>Models guard mass assignment | A Laravel model with `$guarded = []` lets a request set any column, such as is_admin or balance, unless every input is filtered. |
+| <img src="assets/icons/area-security.svg" width="16" height="16" alt=""> security | `security/debug-hardcoded`<br>Debug mode is not hard-coded on | Debug pages print stack traces, queries and environment values to anyone who triggers an error. |
+| <img src="assets/icons/area-security.svg" width="16" height="16" alt=""> security | `security/shell-interpolation`<br>No shell commands built from strings | A shell command built by pasting in values runs whatever those values contain. One unescaped filename is enough. |
 | <img src="assets/icons/area-docs.svg" width="16" height="16" alt=""> docs | `docs/readme`<br>README | The README is how the next person (or you in six months) learns to run and deploy the project. |
 | <img src="assets/icons/area-docs.svg" width="16" height="16" alt=""> docs | `docs/license`<br>License | Code without a license cannot legally be used or contributed to by anyone else. |
 
@@ -298,7 +304,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, conventions and how releases 
 
 ```mermaid
 flowchart LR
-    V1["v0.1<br/>CLI, 19 rules,<br/>score, config"] --> V2["v0.2<br/>GitHub Action,<br/>PR comment, SARIF,<br/>score badge"]
+    V1["v0.1<br/>CLI, 25 rules,<br/>score, config"] --> V2["v0.2<br/>GitHub Action,<br/>PR comment, SARIF,<br/>score badge"]
     V2 --> V3["v0.3<br/>security and docs packs,<br/>--fix, prodready init"]
     V3 --> V4["v1.0<br/>stable rule API,<br/>plugin packs,<br/>docs site"]
     style V1 fill:#3fb95033,stroke:#3fb950
