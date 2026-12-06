@@ -12,7 +12,7 @@
 - [ ] Add "require status checks" (the 4 test jobs and the self-scan) to the ruleset once CI can run.
 - [ ] npm trusted publishing for `release.yml` (environment `npm`), so tags publish without a token or 2FA prompt.
 - [x] 0.2.0 on npm, tagged `v0.2.0` with a moving `v0` tag; README uses `@v0`.
-- [ ] List the action on the GitHub Marketplace (needs the `v0.2.0` release).
+- [x] Listed on the GitHub Marketplace as "ProdReady Score" (release v0.2.1).
 - [ ] Private vulnerability reporting (Settings, Code security).
 - [ ] Social preview image (Settings, Social preview) made from `assets/banner-dark.svg`.
 - [ ] A real terminal GIF as a fallback for clients that do not animate SVG (the npm website).
