@@ -3,3 +3,4 @@ coverage
 package-lock.json
 assets/*.svg
 README.md
+assets/icons/*.svg

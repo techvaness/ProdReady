@@ -1,4 +1,4 @@
-name: 🎯 False positive
+name: False positive
 description: prodready flagged something that is fine
 labels: [false positive]
 body:

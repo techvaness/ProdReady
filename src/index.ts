@@ -7,4 +7,4 @@ export { pretty } from './reporters/pretty.js';
 export { json } from './reporters/json.js';
 export { markdown } from './reporters/markdown.js';
 export * from './types.js';
-export { rulesTable, injectRulesTable, AREA_ICONS } from './docs.js';
+export { rulesTable, injectRulesTable, areaIcon } from './docs.js';

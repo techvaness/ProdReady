@@ -44,7 +44,7 @@
     "test:watch": "vitest",
     "check": "npm run lint && npm run typecheck && npm test",
     "prepublishOnly": "npm run check && npm run build",
-    "assets": "npm run build && node scripts/render-banner.mjs && node scripts/render-demo.mjs",
+    "assets": "npm run build && node scripts/render-icons.mjs && node scripts/render-banner.mjs && node scripts/render-demo.mjs",
     "docs": "npm run build && node scripts/docs.mjs"
   },
   "dependencies": {
@@ -55,6 +55,7 @@
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
+    "lucide-static": "^1.88.0",
     "prettier": "^3.10.2",
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",

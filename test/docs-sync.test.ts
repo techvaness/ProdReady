@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { injectRulesTable, rulesTable } from '../src/docs.js';
 import { builtinRules } from '../src/rules/index.js';
@@ -20,5 +20,16 @@ describe('README', () => {
 
   it('uses no em or en dashes', () => {
     expect(readme).not.toMatch(/[\u2013\u2014]/);
+  });
+});
+
+describe('README icons', () => {
+  it('uses SVG icons instead of emoji', () => {
+    expect(readme).not.toMatch(/\p{Extended_Pictographic}/u);
+  });
+
+  it('only references icons that exist', () => {
+    for (const [, file] of readme.matchAll(/src="(assets\/[^"]+)"/g))
+      expect(existsSync(file as string), file).toBe(true);
   });
 });

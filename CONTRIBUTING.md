@@ -2,7 +2,7 @@
 
 Thank you for helping! prodready is built to make contributing easy: most changes are **one rule and one test**.
 
-## 🚀 Set up in two minutes
+## Set up in two minutes
 
 ```bash
 git clone https://github.com/techvaness/prodready.git
@@ -15,7 +15,7 @@ node dist/cli.js . # prodready scans itself
 
 You need Node 20 or newer and git.
 
-## 🗺️ Where things live
+## Where things live
 
 | Path                    | What's there                                                                                      |
 | :---------------------- | :------------------------------------------------------------------------------------------------ |
@@ -28,7 +28,7 @@ You need Node 20 or newer and git.
 | `test/`                 | One test file per area, plus `helpers.ts` with `makeRepo()`.                                      |
 | `scripts/`              | Generators for the README rules table and the SVGs in `assets/`.                                  |
 
-## 🧩 Adding a rule
+## Adding a rule
 
 1. **Pick the area**: `git`, `ci`, `tests`, `observability`, `security` or `docs`.
 2. **Write the rule** in `src/rules/<area>.ts` and add it to the list at the bottom of that file.
@@ -48,27 +48,27 @@ You need Node 20 or newer and git.
 - **Fast.** Use `ctx.files` (already walked) instead of walking the disk yourself, and `ctx.once()` to share work between rules.
 - **Prefer missing a problem to crying wolf.** A false positive costs more trust than a missed check.
 
-## 🧪 Tests
+## Tests
 
 - `makeRepo({ 'path/file': 'contents' })` writes a throwaway repository to the temp folder and deletes it after the test.
 - `makeRepo(files, { git: true })` also commits everything; `{ remote: true }` adds a pushed bare remote.
 - `statuses(rule, root)` returns just the statuses, for short assertions.
 - Every change ships with tests. CI runs them on Linux and Windows with Node 20 and 22.
 
-## ✍️ Style
+## Style
 
 - Prettier and ESLint are enforced by `npm run check`. Run `npm run format` to fix formatting.
 - Messages are short, plain English sentences ending with a period.
 - No em dashes or en dashes in code, messages or docs (use a comma, a colon or parentheses).
 
-## 🐛 False positives
+## False positives
 
 If prodready flags something that is fine, please [open a false positive report](https://github.com/techvaness/prodready/issues/new?template=false_positive.yml). Include the rule id and the smallest file layout that reproduces it. That layout becomes the regression test.
 
-## 📦 Releases
+## Releases
 
 Maintainers release by pushing a version tag (`v0.2.0`). The release workflow runs the full test suite first and only publishes to npm if it passes, with npm provenance.
 
-## 💬 Conduct
+## Conduct
 
 Be kind. This project follows the [Code of Conduct](CODE_OF_CONDUCT.md).

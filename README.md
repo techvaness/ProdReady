@@ -24,7 +24,7 @@
   <a href="#-what-it-checks">What it checks</a> ·
   <a href="#-use-it-in-ci">Use it in CI</a> ·
   <a href="#-contributing-write-your-first-rule-in-5-minutes">Write a rule</a> ·
-  <a href="#%EF%B8%8F-roadmap">Roadmap</a>
+  <a href="#-roadmap">Roadmap</a>
 </p>
 
 <br>
@@ -35,7 +35,7 @@
 
 ---
 
-## 🤔 Why prodready?
+## <img src="assets/icons/why.svg" width="24" height="24" alt=""> Why prodready?
 
 Most outages don't come from clever bugs. They come from boring gaps nobody noticed: CI that never runs the tests, a deploy that doesn't wait for them, an error tracker that was installed but never switched on, a `.env` file committed in the first week.
 
@@ -44,7 +44,7 @@ Most outages don't come from clever bugs. They come from boring gaps nobody noti
 > [!TIP]
 > Every finding is a **lead, not a verdict**. prodready points at the file and line, and explains why it matters and how to fix it. You decide.
 
-## ⚡ Quick start
+## <img src="assets/icons/quick-start.svg" width="24" height="24" alt=""> Quick start
 
 ```bash
 npx prodready              # scan the current folder
@@ -55,7 +55,7 @@ npx prodready --verbose    # also show what already passes
 No install needed. Requires Node 20 or newer.
 
 <details>
-<summary><b>📖 All options</b></summary>
+<summary><img src="assets/icons/options.svg" width="16" height="16" alt=""> <b>All options</b></summary>
 
 <br>
 
@@ -72,7 +72,7 @@ No install needed. Requires Node 20 or newer.
 
 </details>
 
-## 🔍 What it checks
+## <img src="assets/icons/checks.svg" width="24" height="24" alt=""> What it checks
 
 prodready runs its rules across six areas of production readiness. Each rule scores PASS (1), WARN (0.5) or FAIL (0). Areas average their rules, and the overall score weights the areas by how much they hurt when they go wrong:
 
@@ -88,7 +88,7 @@ pie showData
 ```
 
 <details open>
-<summary><b>📋 Every rule</b> (this table is generated from the code, so it is always up to date)</summary>
+<summary><img src="assets/icons/rules.svg" width="16" height="16" alt=""> <b>Every rule</b> (this table is generated from the code, so it is always up to date)</summary>
 
 <br>
 
@@ -96,49 +96,49 @@ pie showData
 
 | Area | Rule | Why it matters |
 | :-- | :-- | :-- |
-| 🌿 git | `git/repo`<br>Version control with a remote | Work that only exists on one machine is one disk failure away from being lost. |
-| 🌿 git | `git/dirty-tree`<br>Clean working tree | Uncommitted changes are invisible to reviewers, CI and backups. |
-| 🌿 git | `git/unpushed`<br>Commits are pushed | Commits that are not on a remote are not backed up and not reviewed. |
-| 🌿 git | `git/branches`<br>No branch sprawl | Many half-finished branches are how work gets lost or merged in a broken state. |
-| 🌿 git | `git/huge-commits`<br>Reviewable commits | Commits that add thousands of lines (lockfiles and generated files aside) cannot be reviewed or reverted safely. |
-| ⚙️ ci | `ci/present`<br>CI pipeline exists | Without CI, nothing stops a broken change from reaching production. |
-| ⚙️ ci | `ci/runs-tests`<br>CI runs the tests | A pipeline that only builds will happily ship code that fails its own tests. |
-| ⚙️ ci | `ci/deploy-gated`<br>Deploys wait for tests | A deploy that does not wait for tests ships whatever was pushed, green or not. |
-| ⚙️ ci | `ci/no-swallowed-failures`<br>Test failures are not hidden | `\|\| true` and `continue-on-error` turn a red build green without fixing anything. |
-| 🧪 tests | `tests/per-unit`<br>Every app has tests | Code without tests breaks silently the next time someone changes it. |
-| 🧪 tests | `tests/e2e`<br>End-to-end tests | Unit tests pass while the login page is broken; end-to-end tests catch what users see. |
-| 🔭 observability | `observability/error-tracker`<br>Error tracking | Without an error tracker, you learn about crashes from angry users instead of alerts. |
-| 🔭 observability | `observability/dsn-documented`<br>Error tracker is configured | An installed tracker with an empty DSN is silently switched off. |
-| 🔭 observability | `observability/health-endpoint`<br>Health endpoint | Load balancers, deploys and uptime monitors need a cheap URL that says the app is alive. |
-| 🔭 observability | `observability/structured-logger`<br>Structured logging | JSON logs with a request id are searchable during an incident; console.log is not. |
-| 🔒 security | `security/env-ignored`<br>Secrets stay out of git | A committed .env file leaks every key in it to anyone who can read the repository, forever. |
-| 🔒 security | `security/lockfile`<br>Dependencies are locked | Without a lockfile every install can pull a different, possibly compromised, version. |
-| 📚 docs | `docs/readme`<br>README | The README is how the next person (or you in six months) learns to run and deploy the project. |
-| 📚 docs | `docs/license`<br>License | Code without a license cannot legally be used or contributed to by anyone else. |
+| <img src="assets/icons/area-git.svg" width="16" height="16" alt=""> git | `git/repo`<br>Version control with a remote | Work that only exists on one machine is one disk failure away from being lost. |
+| <img src="assets/icons/area-git.svg" width="16" height="16" alt=""> git | `git/dirty-tree`<br>Clean working tree | Uncommitted changes are invisible to reviewers, CI and backups. |
+| <img src="assets/icons/area-git.svg" width="16" height="16" alt=""> git | `git/unpushed`<br>Commits are pushed | Commits that are not on a remote are not backed up and not reviewed. |
+| <img src="assets/icons/area-git.svg" width="16" height="16" alt=""> git | `git/branches`<br>No branch sprawl | Many half-finished branches are how work gets lost or merged in a broken state. |
+| <img src="assets/icons/area-git.svg" width="16" height="16" alt=""> git | `git/huge-commits`<br>Reviewable commits | Commits that add thousands of lines (lockfiles and generated files aside) cannot be reviewed or reverted safely. |
+| <img src="assets/icons/area-ci.svg" width="16" height="16" alt=""> ci | `ci/present`<br>CI pipeline exists | Without CI, nothing stops a broken change from reaching production. |
+| <img src="assets/icons/area-ci.svg" width="16" height="16" alt=""> ci | `ci/runs-tests`<br>CI runs the tests | A pipeline that only builds will happily ship code that fails its own tests. |
+| <img src="assets/icons/area-ci.svg" width="16" height="16" alt=""> ci | `ci/deploy-gated`<br>Deploys wait for tests | A deploy that does not wait for tests ships whatever was pushed, green or not. |
+| <img src="assets/icons/area-ci.svg" width="16" height="16" alt=""> ci | `ci/no-swallowed-failures`<br>Test failures are not hidden | `\|\| true` and `continue-on-error` turn a red build green without fixing anything. |
+| <img src="assets/icons/area-tests.svg" width="16" height="16" alt=""> tests | `tests/per-unit`<br>Every app has tests | Code without tests breaks silently the next time someone changes it. |
+| <img src="assets/icons/area-tests.svg" width="16" height="16" alt=""> tests | `tests/e2e`<br>End-to-end tests | Unit tests pass while the login page is broken; end-to-end tests catch what users see. |
+| <img src="assets/icons/area-observability.svg" width="16" height="16" alt=""> observability | `observability/error-tracker`<br>Error tracking | Without an error tracker, you learn about crashes from angry users instead of alerts. |
+| <img src="assets/icons/area-observability.svg" width="16" height="16" alt=""> observability | `observability/dsn-documented`<br>Error tracker is configured | An installed tracker with an empty DSN is silently switched off. |
+| <img src="assets/icons/area-observability.svg" width="16" height="16" alt=""> observability | `observability/health-endpoint`<br>Health endpoint | Load balancers, deploys and uptime monitors need a cheap URL that says the app is alive. |
+| <img src="assets/icons/area-observability.svg" width="16" height="16" alt=""> observability | `observability/structured-logger`<br>Structured logging | JSON logs with a request id are searchable during an incident; console.log is not. |
+| <img src="assets/icons/area-security.svg" width="16" height="16" alt=""> security | `security/env-ignored`<br>Secrets stay out of git | A committed .env file leaks every key in it to anyone who can read the repository, forever. |
+| <img src="assets/icons/area-security.svg" width="16" height="16" alt=""> security | `security/lockfile`<br>Dependencies are locked | Without a lockfile every install can pull a different, possibly compromised, version. |
+| <img src="assets/icons/area-docs.svg" width="16" height="16" alt=""> docs | `docs/readme`<br>README | The README is how the next person (or you in six months) learns to run and deploy the project. |
+| <img src="assets/icons/area-docs.svg" width="16" height="16" alt=""> docs | `docs/license`<br>License | Code without a license cannot legally be used or contributed to by anyone else. |
 
 <!-- rules:end -->
 
 </details>
 
 <details>
-<summary><b>🧮 How a scan works</b></summary>
+<summary><img src="assets/icons/scoring.svg" width="16" height="16" alt=""> <b>How a scan works</b></summary>
 
 <br>
 
 ```mermaid
 flowchart LR
-    A["📁 your repo"] --> B["🗂️ RepoContext<br/>files, git, manifests,<br/>apps in a monorepo"]
-    B --> C{"🧩 rules"}
-    C --> D1["🌿 git"]
-    C --> D2["⚙️ ci"]
-    C --> D3["🧪 tests"]
-    C --> D4["🔭 observability"]
-    C --> D5["🔒 security"]
-    C --> D6["📚 docs"]
-    D1 & D2 & D3 & D4 & D5 & D6 --> E["⚖️ score<br/>0 to 100, A to F"]
-    E --> F1["🖥️ terminal"]
-    E --> F2["🧾 JSON"]
-    E --> F3["📝 Markdown"]
+    A["your repo"] --> B["RepoContext<br/>files, git, manifests,<br/>apps in a monorepo"]
+    B --> C{"rules"}
+    C --> D1["git"]
+    C --> D2["ci"]
+    C --> D3["tests"]
+    C --> D4["observability"]
+    C --> D5["security"]
+    C --> D6["docs"]
+    D1 & D2 & D3 & D4 & D5 & D6 --> E["score<br/>0 to 100, A to F"]
+    E --> F1["terminal"]
+    E --> F2["JSON"]
+    E --> F3["Markdown"]
     classDef rule fill:#1f6feb22,stroke:#1f6feb
     classDef out fill:#3fb95022,stroke:#3fb950
     class D1,D2,D3,D4,D5,D6 rule
@@ -149,15 +149,15 @@ The repository is read once into a `RepoContext`. Every rule is a small, pure fu
 
 | Grade | Score |
 | :-: | :-- |
-| 🟢 **A** | 90 to 100 |
-| 🟢 **B** | 75 to 89 |
-| 🟡 **C** | 60 to 74 |
-| 🟠 **D** | 40 to 59 |
-| 🔴 **F** | 0 to 39 |
+| <img src="assets/icons/dot-green.svg" width="12" height="12" alt=""> **A** | 90 to 100 |
+| <img src="assets/icons/dot-green.svg" width="12" height="12" alt=""> **B** | 75 to 89 |
+| <img src="assets/icons/dot-yellow.svg" width="12" height="12" alt=""> **C** | 60 to 74 |
+| <img src="assets/icons/dot-orange.svg" width="12" height="12" alt=""> **D** | 40 to 59 |
+| <img src="assets/icons/dot-red.svg" width="12" height="12" alt=""> **F** | 0 to 39 |
 
 </details>
 
-## 🤖 Use it in CI
+## <img src="assets/icons/ci.svg" width="24" height="24" alt=""> Use it in CI
 
 Fail the build when a repository slips, and get the report on every run's summary page:
 
@@ -180,9 +180,9 @@ jobs:
 ```
 
 > [!NOTE]
-> A dedicated GitHub Action with a sticky pull request comment is next on the [roadmap](#%EF%B8%8F-roadmap).
+> A dedicated GitHub Action with a sticky pull request comment is next on the [roadmap](#-roadmap).
 
-## ⚙️ Configuration
+## <img src="assets/icons/config.svg" width="24" height="24" alt=""> Configuration
 
 There's nothing to configure to get started. When a rule doesn't fit your project, add `prodready.config.json` to the repository root (or a `"prodready"` key in `package.json`):
 
@@ -203,7 +203,7 @@ There's nothing to configure to get started. When a rule doesn't fit your projec
 | `"fail"` | Report a WARN as a FAIL (stricter). |
 
 <details>
-<summary><b>🧑‍💻 Use it as a library</b></summary>
+<summary><img src="assets/icons/library.svg" width="16" height="16" alt=""> <b>Use it as a library</b></summary>
 
 <br>
 
@@ -217,23 +217,23 @@ console.log(markdown(result));
 
 </details>
 
-## 🧩 Contributing: write your first rule in 5 minutes
+## <img src="assets/icons/contribute.svg" width="24" height="24" alt=""> Contributing: write your first rule in 5 minutes
 
 prodready gets smarter one rule at a time, and **every rule is a great first contribution**: it's one small function and one test file. You don't need to understand the rest of the code.
 
 ```mermaid
 flowchart LR
-    A["💡 pick an idea<br/>or a good first issue"] --> B["📝 add a rule<br/>src/rules/&lt;area&gt;.ts"]
-    B --> C["🧪 add a test<br/>test/&lt;area&gt;.test.ts"]
-    C --> D["✅ npm run check"]
-    D --> E["🚀 open a PR"]
-    E --> F["🎉 your rule runs on<br/>thousands of repos"]
+    A["pick an idea<br/>or a good first issue"] --> B["add a rule<br/>src/rules/&lt;area&gt;.ts"]
+    B --> C["add a test<br/>test/&lt;area&gt;.test.ts"]
+    C --> D["npm run check"]
+    D --> E["open a PR"]
+    E --> F["your rule runs on<br/>thousands of repos"]
     style A fill:#7057ff22,stroke:#7057ff
     style F fill:#3fb95022,stroke:#3fb950
 ```
 
 <details open>
-<summary><b>👀 What a rule looks like</b></summary>
+<summary><img src="assets/icons/example.svg" width="16" height="16" alt=""> <b>What a rule looks like</b></summary>
 
 <br>
 
@@ -266,21 +266,21 @@ Add it to the area's list at the bottom of the file, run `npm run docs` to refre
 </details>
 
 <details>
-<summary><b>💡 Rule ideas waiting for someone</b></summary>
+<summary><img src="assets/icons/ideas.svg" width="16" height="16" alt=""> <b>Rule ideas waiting for someone</b></summary>
 
 <br>
 
 | Area | Idea | Difficulty |
 | :-- | :-- | :-: |
-| 🔒 security | Lockfile is committed but CI runs `npm install` instead of `npm ci` | 🟢 easy |
-| 🔒 security | Dependabot or Renovate is configured | 🟢 easy |
-| 📚 docs | `CONTRIBUTING.md` and `SECURITY.md` exist | 🟢 easy |
-| ⚙️ ci | Workflows pin actions to a version or SHA, not `@main` | 🟢 easy |
-| ⚙️ ci | Workflows set `permissions:` (least privilege for `GITHUB_TOKEN`) | 🟡 medium |
-| ⚙️ ci | Support `on: [push]` and `on: push` (inline trigger forms) in deploy checks | 🟡 medium |
-| 🔭 observability | Go and Rust error trackers and loggers (`zap`, `zerolog`, `tracing`) | 🟡 medium |
-| 🔒 security | Secret patterns (AWS keys, private keys) in committed files | 🟠 harder |
-| 🧪 tests | Read coverage reports (`lcov`, `clover`) when present | 🟠 harder |
+| <img src="assets/icons/area-security.svg" width="16" height="16" alt=""> security | Lockfile is committed but CI runs `npm install` instead of `npm ci` | <img src="assets/icons/dot-green.svg" width="12" height="12" alt=""> easy |
+| <img src="assets/icons/area-security.svg" width="16" height="16" alt=""> security | Dependabot or Renovate is configured | <img src="assets/icons/dot-green.svg" width="12" height="12" alt=""> easy |
+| <img src="assets/icons/area-docs.svg" width="16" height="16" alt=""> docs | `CONTRIBUTING.md` and `SECURITY.md` exist | <img src="assets/icons/dot-green.svg" width="12" height="12" alt=""> easy |
+| <img src="assets/icons/area-ci.svg" width="16" height="16" alt=""> ci | Workflows pin actions to a version or SHA, not `@main` | <img src="assets/icons/dot-green.svg" width="12" height="12" alt=""> easy |
+| <img src="assets/icons/area-ci.svg" width="16" height="16" alt=""> ci | Workflows set `permissions:` (least privilege for `GITHUB_TOKEN`) | <img src="assets/icons/dot-yellow.svg" width="12" height="12" alt=""> medium |
+| <img src="assets/icons/area-ci.svg" width="16" height="16" alt=""> ci | Support `on: [push]` and `on: push` (inline trigger forms) in deploy checks | <img src="assets/icons/dot-yellow.svg" width="12" height="12" alt=""> medium |
+| <img src="assets/icons/area-observability.svg" width="16" height="16" alt=""> observability | Go and Rust error trackers and loggers (`zap`, `zerolog`, `tracing`) | <img src="assets/icons/dot-yellow.svg" width="12" height="12" alt=""> medium |
+| <img src="assets/icons/area-security.svg" width="16" height="16" alt=""> security | Secret patterns (AWS keys, private keys) in committed files | <img src="assets/icons/dot-orange.svg" width="12" height="12" alt=""> harder |
+| <img src="assets/icons/area-tests.svg" width="16" height="16" alt=""> tests | Read coverage reports (`lcov`, `clover`) when present | <img src="assets/icons/dot-orange.svg" width="12" height="12" alt=""> harder |
 
 Comment on the matching issue (or open one) so nobody duplicates work.
 
@@ -288,26 +288,26 @@ Comment on the matching issue (or open one) so nobody duplicates work.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, conventions and how releases work. Found a false positive? That's a bug too. [Report it](https://github.com/techvaness/prodready/issues/new?template=false_positive.yml), it's the most useful feedback there is.
 
-### 💜 Contributors
+### <img src="assets/icons/contributors.svg" width="24" height="24" alt=""> Contributors
 
 <a href="https://github.com/techvaness/prodready/graphs/contributors">
   <img alt="Contributors" src="https://contrib.rocks/image?repo=techvaness/prodready">
 </a>
 
-## 🗺️ Roadmap
+## <img src="assets/icons/roadmap.svg" width="24" height="24" alt=""> Roadmap
 
 ```mermaid
 flowchart LR
-    V1["✅ v0.1<br/>CLI, 19 rules,<br/>score, config"] --> V2["🚧 v0.2<br/>GitHub Action,<br/>PR comment, SARIF,<br/>score badge"]
-    V2 --> V3["🔜 v0.3<br/>security and docs packs,<br/>--fix, prodready init"]
-    V3 --> V4["🔭 v1.0<br/>stable rule API,<br/>plugin packs,<br/>docs site"]
+    V1["v0.1<br/>CLI, 19 rules,<br/>score, config"] --> V2["v0.2<br/>GitHub Action,<br/>PR comment, SARIF,<br/>score badge"]
+    V2 --> V3["v0.3<br/>security and docs packs,<br/>--fix, prodready init"]
+    V3 --> V4["v1.0<br/>stable rule API,<br/>plugin packs,<br/>docs site"]
     style V1 fill:#3fb95033,stroke:#3fb950
     style V2 fill:#d2992233,stroke:#d29922
 ```
 
 Have an idea that isn't here? [Start a discussion](https://github.com/techvaness/prodready/discussions).
 
-## ❓ FAQ
+## <img src="assets/icons/faq.svg" width="24" height="24" alt=""> FAQ
 
 <details>
 <summary><b>Does prodready upload my code anywhere?</b></summary>
@@ -333,12 +333,14 @@ Node and TypeScript (Express, Next.js, React, React Native), PHP and Laravel, Py
 Linters check code style and bugs inside files. prodready checks the things around the code that keep it running in production: CI, tests, deploy gates, monitoring, secrets and repository hygiene.
 </details>
 
-## ⭐ Star history
+## <img src="assets/icons/star.svg" width="24" height="24" alt=""> Star history
 
 <a href="https://star-history.com/#techvaness/prodready&Date">
   <img alt="Star history chart" src="https://api.star-history.com/svg?repos=techvaness/prodready&type=Date" width="600">
 </a>
 
-## 📄 License
+## <img src="assets/icons/license.svg" width="24" height="24" alt=""> License
 
 [MIT](LICENSE). Use it, fork it, ship it.
+
+Icons by [Lucide](https://lucide.dev) (ISC license).

@@ -1,4 +1,4 @@
-name: 🐛 Bug report
+name: Bug report
 description: prodready crashed or behaved wrongly
 labels: [bug]
 body:
