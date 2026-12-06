@@ -60,7 +60,7 @@ export function validate(raw: unknown, where: string): Config {
 export function starterConfig(): string {
   return `${JSON.stringify(
     {
-      $schema: 'https://raw.githubusercontent.com/techvaness/ProdReady/main/schema.json',
+      $schema: 'https://raw.githubusercontent.com/techvaness/ProdReady-Cli/main/schema.json',
       rules: {},
       ignore: [],
     },

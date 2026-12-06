@@ -190,7 +190,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # git rules and --changed need history
-      - uses: techvaness/ProdReady@v0
+      - uses: techvaness/ProdReady-Cli@v0
         with:
           fail-on: fail # or warn, or never
 ```
@@ -224,7 +224,7 @@ permissions:
   security-events: write
 steps:
   - uses: actions/checkout@v4
-  - uses: techvaness/ProdReady@v0
+  - uses: techvaness/ProdReady-Cli@v0
     id: prodready
     with:
       sarif: true

@@ -1,4 +1,4 @@
-name: prodready
+name: ProdReady Score
 description: Score how ready your repository is for production, comment on pull requests and gate the build.
 author: techvaness
 branding:

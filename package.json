@@ -1,6 +1,6 @@
 {
   "name": "prodready-cli",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Scan any repository and score how ready it is for production: git hygiene, CI, tests, error tracking, health checks and more.",
   "keywords": [
     "prodready",
@@ -20,11 +20,11 @@
   "author": "techvaness",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/techvaness/ProdReady.git"
+    "url": "git+https://github.com/techvaness/ProdReady-Cli.git"
   },
-  "homepage": "https://github.com/techvaness/ProdReady#readme",
+  "homepage": "https://github.com/techvaness/ProdReady-Cli#readme",
   "bugs": {
-    "url": "https://github.com/techvaness/ProdReady/issues"
+    "url": "https://github.com/techvaness/ProdReady-Cli/issues"
   },
   "type": "module",
   "bin": {

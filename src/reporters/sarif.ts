@@ -4,7 +4,7 @@ import { fingerprint } from '../baseline.js';
 import { builtinRules } from '../rules/index.js';
 import type { Finding, ScanResult } from '../types.js';
 
-const HOME = 'https://github.com/techvaness/ProdReady';
+const HOME = 'https://github.com/techvaness/ProdReady-Cli';
 /** Files a repository-level finding can be pinned to: GitHub code scanning needs a file for every result. */
 const ANCHORS = ['README.md', 'package.json', 'composer.json', 'pyproject.toml', 'go.mod'];
 
