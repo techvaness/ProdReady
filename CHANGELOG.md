@@ -4,7 +4,7 @@
 
 **Adoption**
 
-- GitHub Action (`uses: techvaness/ProdReady@main`): job summary, one sticky pull request comment, optional SARIF and `changed` mode, then a gate on `fail-on`.
+- GitHub Action (`uses: techvaness/ProdReady@v0`): job summary, one sticky pull request comment, optional SARIF and `changed` mode, then a gate on `fail-on`.
 - `--update-baseline` and `.prodready-baseline.json`: known findings stop failing the build, new ones still do. Findings are matched by rule, file and wording, never line numbers.
 - `--changed [base]`: only report file-level findings in files changed since the merge-base with the main branch.
 - `prodready init` writes a starter config, and `schema.json` gives editors autocomplete for rule ids.

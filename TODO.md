@@ -4,13 +4,13 @@
 
 - [ ] **GitHub billing lock**: GitHub refuses to start Actions jobs ("account is locked due to a billing issue"). Until
       the owner fixes it under Settings, Billing and plans, CI and the self-scan cannot run. Then re-run CI on `main`.
-- [ ] Publish 0.2.0 (`npm publish --access public` in a normal terminal, then approve the staged release on npmjs.com).
+- [x] 0.2.0 published on npm.
 
 ## Launch follow-ups
 
 - [ ] Branch protection for `main`: require the CI checks, block direct pushes (after CI can run).
 - [ ] npm trusted publishing for `release.yml` (environment `npm`), so tags publish without a token or 2FA prompt.
-- [ ] After 0.2.0 is on npm: tag `v0.2.0`, create a moving `v0` tag, and switch the README from `@main` to `@v0`.
+- [x] 0.2.0 on npm, tagged `v0.2.0` with a moving `v0` tag; README uses `@v0`.
 - [ ] List the action on the GitHub Marketplace (needs the `v0.2.0` release).
 - [ ] Private vulnerability reporting (Settings, Code security).
 - [ ] Social preview image (Settings, Social preview) made from `assets/banner-dark.svg`.
