@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.2.0
+
+**Adoption**
+
+- GitHub Action (`uses: techvaness/ProdReady@main`): job summary, one sticky pull request comment, optional SARIF and `changed` mode, then a gate on `fail-on`.
+- `--update-baseline` and `.prodready-baseline.json`: known findings stop failing the build, new ones still do. Findings are matched by rule, file and wording, never line numbers.
+- `--changed [base]`: only report file-level findings in files changed since the merge-base with the main branch.
+- `prodready init` writes a starter config, and `schema.json` gives editors autocomplete for rule ids.
+- `ignore` globs in the config. In a git repository, files git ignores are never scanned.
+
+**Reports**
+
+- `--format sarif` for GitHub code scanning, and `--format html`: an interactive, self-contained report.
+- `-o, --output <file>` for any format.
+
+**Rules (19 to 25)**
+
+- `security/committed-secrets`: high-confidence key formats, never printed, warn-only in tests.
+- `security/public-env-secret`: secret-looking `NEXT_PUBLIC_`, `VITE_` and similar browser variables.
+- `security/mass-assignment`: Laravel `$guarded = []` and `Model::unguard()`.
+- `security/debug-hardcoded`: debug mode hard-coded on in committed Laravel or Django production config.
+- `security/shell-interpolation`: shell commands built from strings in Node and PHP.
+- `observability/graceful-shutdown`: Node servers without a SIGTERM handler.
+
 ## 0.1.0
 
 - First release, published on npm as `prodready-cli` (npm blocks `prodready` as too similar to `prod-ready`): the `prodready` CLI with 19 rules across git, CI, tests, observability, security and docs.

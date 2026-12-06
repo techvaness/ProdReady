@@ -2,7 +2,7 @@ name: Release
 
 on:
   push:
-    tags: ['v*']
+    tags: ['v*.*.*'] # not the moving v0 tag the action uses
 
 permissions:
   contents: read

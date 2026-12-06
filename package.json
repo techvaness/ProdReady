@@ -1,6 +1,6 @@
 {
   "name": "prodready-cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Scan any repository and score how ready it is for production: git hygiene, CI, tests, error tracking, health checks and more.",
   "keywords": [
     "prodready",
@@ -11,7 +11,10 @@
     "sre",
     "observability",
     "code-quality",
-    "github-action"
+    "github-action",
+    "sarif",
+    "secrets",
+    "baseline"
   ],
   "license": "MIT",
   "author": "techvaness",

@@ -84,6 +84,6 @@ describe('html', () => {
   });
 
   it('uses no em or en dashes', () => {
-    expect(page()).not.toMatch(/[–—]/);
+    expect(page()).not.toMatch(/[\u2013\u2014]/);
   });
 });

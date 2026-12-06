@@ -41,6 +41,8 @@ Most outages don't come from clever bugs. They come from boring gaps nobody noti
 
 **prodready finds those gaps in seconds**, on any repository, in any language it knows (Node, TypeScript, PHP and Laravel, Python, Go), and tells you how to close each one.
 
+**Built to stay quiet when things are fine.** Every rule ships with tests for when it should *not* fire: git-ignored files are never scanned, libraries are not asked for health endpoints, fake keys in test files only warn, `regex.exec()` is not mistaken for a shell call. A tool that cries wolf gets uninstalled.
+
 > [!TIP]
 > Every finding is a **lead, not a verdict**. prodready points at the file and line, and explains why it matters and how to fix it. You decide.
 
@@ -50,6 +52,8 @@ Most outages don't come from clever bugs. They come from boring gaps nobody noti
 npx prodready-cli              # scan the current folder
 npx prodready-cli ../my-app    # scan another repository
 npx prodready-cli --verbose    # also show what already passes
+npx prodready-cli -f html -o report.html   # interactive report to open in a browser
+npx prodready-cli init         # create a starter prodready.config.json
 ```
 
 No install needed. Requires Node 20 or newer.
@@ -62,11 +66,16 @@ No install needed. Requires Node 20 or newer.
 | Option | What it does |
 | :-- | :-- |
 | `[path]` | Repository to scan. Defaults to the current folder. |
-| `-f, --format <pretty\|json\|markdown>` | Output format. `markdown` is made for PR comments and job summaries. |
+| `-f, --format <format>` | `pretty` (default), `json`, `markdown` (PR comments, job summaries), `sarif` (GitHub code scanning) or `html` (interactive report). |
+| `-o, --output <file>` | Write the report to a file instead of the terminal. |
 | `--json` | Shorthand for `--format json`. |
 | `--fail-on <fail\|warn\|never>` | Exit with code 1 when a finding is at or above this level. Default: `fail`. |
-| `-v, --verbose` | Show passing checks too. |
+| `--changed [base]` | Only report findings in files changed since the merge-base with `base` (default: the main branch). |
+| `--update-baseline` | Record today's findings as known in `.prodready-baseline.json`. |
+| `--no-baseline` | Ignore the baseline file. |
+| `-v, --verbose` | Show passing and suppressed checks too. |
 | `--list-rules` | List every rule and exit. |
+| `init [path]` | Create a starter `prodready.config.json` (never overwrites). |
 
 **Exit codes:** `0` nothing at or above `--fail-on` · `1` findings at or above it · `2` bad path, option or config.
 
@@ -165,28 +174,93 @@ The repository is read once into a `RepoContext`. Every rule is a small, pure fu
 
 ## <img src="assets/icons/ci.svg" width="24" height="24" alt=""> Use it in CI
 
-Fail the build when a repository slips, and get the report on every run's summary page:
+Add the action and every pull request gets a score, one comment that updates itself on each push, and a red build when something fails:
 
 ```yaml
 # .github/workflows/prodready.yml
 name: prodready
 on: [push, pull_request]
+permissions:
+  contents: read
+  pull-requests: write # for the comment
 jobs:
   prodready:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 30 # lets the git rules look at recent commits
-      - uses: actions/setup-node@v4
+          fetch-depth: 0 # git rules and --changed need history
+      - uses: techvaness/ProdReady@main
         with:
-          node-version: 22
-      - run: npx prodready-cli --format markdown --fail-on never >> "$GITHUB_STEP_SUMMARY"
-      - run: npx prodready-cli --fail-on fail
+          fail-on: fail # or warn, or never
 ```
 
-> [!NOTE]
-> A dedicated GitHub Action with a sticky pull request comment is next on the [roadmap](#-roadmap).
+<details>
+<summary><img src="assets/icons/options.svg" width="16" height="16" alt=""> <b>Action inputs and outputs</b></summary>
+
+<br>
+
+| Input | Default | What it does |
+| :-- | :-- | :-- |
+| `path` | `.` | Folder to scan. |
+| `fail-on` | `fail` | Fail the job on findings at or above `fail`, `warn`, or `never`. |
+| `comment` | `true` | Keep one pull request comment up to date with the report. |
+| `changed` | `false` | On pull requests, only report findings in files the pull request changes. |
+| `sarif` | `false` | Write `prodready.sarif` for GitHub code scanning (see below). |
+| `version` | `latest` | The `prodready-cli` version to run. |
+
+Outputs: `score`, `grade` and `sarif-file`. The report also lands on the run's summary page.
+
+</details>
+
+<details>
+<summary><img src="assets/icons/checks.svg" width="16" height="16" alt=""> <b>Show findings in the GitHub Security tab (SARIF)</b></summary>
+
+<br>
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+steps:
+  - uses: actions/checkout@v4
+  - uses: techvaness/ProdReady@main
+    id: prodready
+    with:
+      sarif: true
+      fail-on: never
+  - uses: github/codeql-action/upload-sarif@v3
+    with:
+      sarif_file: ${{ steps.prodready.outputs.sarif-file }}
+```
+
+</details>
+
+<details>
+<summary><img src="assets/icons/library.svg" width="16" height="16" alt=""> <b>Other CI systems</b></summary>
+
+<br>
+
+```bash
+npx prodready-cli --fail-on fail                     # gate the build
+npx prodready-cli --format markdown --fail-on never  # report for a summary or comment
+npx prodready-cli --format sarif -o prodready.sarif  # for SARIF viewers
+```
+
+</details>
+
+## <img src="assets/icons/roadmap.svg" width="24" height="24" alt=""> Adopt it on an existing project
+
+Nobody fixes 40 findings before lunch. Record what's there today, and fail only on what's new:
+
+```bash
+npx prodready-cli --update-baseline   # writes .prodready-baseline.json: commit it
+npx prodready-cli                     # known findings no longer fail the build; new ones do
+```
+
+The baseline matches findings by rule, file and wording, never by line number, so editing code near a known finding does not bring it back. The score still counts everything: a baseline hides debt, it does not pay it. Fix things over time and run `--update-baseline` again.
+
+On pull requests, `--changed` (or the action's `changed: true`) narrows file-level findings to the files the branch touched.
 
 ## <img src="assets/icons/config.svg" width="24" height="24" alt=""> Configuration
 
@@ -198,7 +272,8 @@ There's nothing to configure to get started. When a rule doesn't fit your projec
     "docs/license": "off",
     "tests/e2e": "warn",
     "git/dirty-tree": "fail"
-  }
+  },
+  "ignore": ["src/generated", "*.min.js", "fixtures/"]
 }
 ```
 
@@ -207,6 +282,8 @@ There's nothing to configure to get started. When a rule doesn't fit your projec
 | `"off"` | Skip the rule. |
 | `"warn"` | Report a FAIL as a WARN. |
 | `"fail"` | Report a WARN as a FAIL (stricter). |
+
+`ignore` takes gitignore-style globs. Files git ignores are never scanned in the first place. Run `npx prodready-cli init` for a starter file with editor autocomplete.
 
 <details>
 <summary><img src="assets/icons/library.svg" width="16" height="16" alt=""> <b>Use it as a library</b></summary>
@@ -285,7 +362,7 @@ Add it to the area's list at the bottom of the file, run `npm run docs` to refre
 | <img src="assets/icons/area-ci.svg" width="16" height="16" alt=""> ci | Workflows set `permissions:` (least privilege for `GITHUB_TOKEN`) | <img src="assets/icons/dot-yellow.svg" width="12" height="12" alt=""> medium |
 | <img src="assets/icons/area-ci.svg" width="16" height="16" alt=""> ci | Support `on: [push]` and `on: push` (inline trigger forms) in deploy checks | <img src="assets/icons/dot-yellow.svg" width="12" height="12" alt=""> medium |
 | <img src="assets/icons/area-observability.svg" width="16" height="16" alt=""> observability | Go and Rust error trackers and loggers (`zap`, `zerolog`, `tracing`) | <img src="assets/icons/dot-yellow.svg" width="12" height="12" alt=""> medium |
-| <img src="assets/icons/area-security.svg" width="16" height="16" alt=""> security | Secret patterns (AWS keys, private keys) in committed files | <img src="assets/icons/dot-orange.svg" width="12" height="12" alt=""> harder |
+| <img src="assets/icons/area-security.svg" width="16" height="16" alt=""> security | Dockerfile runs as a non-root user | <img src="assets/icons/dot-yellow.svg" width="12" height="12" alt=""> medium |
 | <img src="assets/icons/area-tests.svg" width="16" height="16" alt=""> tests | Read coverage reports (`lcov`, `clover`) when present | <img src="assets/icons/dot-orange.svg" width="12" height="12" alt=""> harder |
 
 Comment on the matching issue (or open one) so nobody duplicates work.
@@ -304,11 +381,12 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, conventions and how releases 
 
 ```mermaid
 flowchart LR
-    V1["v0.1<br/>CLI, 25 rules,<br/>score, config"] --> V2["v0.2<br/>GitHub Action,<br/>PR comment, SARIF,<br/>score badge"]
-    V2 --> V3["v0.3<br/>security and docs packs,<br/>--fix, prodready init"]
+    V1["v0.1<br/>CLI, 19 rules,<br/>score, config"] --> V2["v0.2<br/>25 rules incl. secrets,<br/>GitHub Action, SARIF,<br/>HTML report, baseline"]
+    V2 --> V3["v0.3<br/>--fix for safe fixes,<br/>score badge,<br/>Python and Go depth"]
     V3 --> V4["v1.0<br/>stable rule API,<br/>plugin packs,<br/>docs site"]
     style V1 fill:#3fb95033,stroke:#3fb950
-    style V2 fill:#d2992233,stroke:#d29922
+    style V2 fill:#3fb95033,stroke:#3fb950
+    style V3 fill:#d2992233,stroke:#d29922
 ```
 
 Have an idea that isn't here? [Start a discussion](https://github.com/techvaness/prodready/discussions).
