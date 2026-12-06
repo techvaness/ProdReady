@@ -5,11 +5,7 @@
 - [ ] **GitHub billing lock**: GitHub refuses to start Actions jobs ("account is locked due to a billing issue"). Until
       the owner fixes it under Settings, Billing and plans, CI and the self-scan cannot run. Then re-run CI on `main`.
 - [x] 0.2.0 published on npm.
-- [ ] **Publish 0.2.2** (security fixes, see docs/security-audit.md), then tag `v0.2.2` and move `v0` to it. The
-      action now runs the exact version in its package.json, so `@main` fails until 0.2.2 is on npm.
-
-## Launch follow-ups
-
+- [x] 0.2.2 security release: on npm, tagged, `v0` moved, GitHub release and Marketplace updated.
 - [x] Ruleset on the default branch: no force pushes, no deletion.
 - [ ] Add "require status checks" (the 4 test jobs and the self-scan) to the ruleset once CI can run.
 - [ ] npm trusted publishing for `release.yml` (environment `npm`), so tags publish without a token or 2FA prompt.
@@ -21,6 +17,8 @@
 - [ ] Review the 3 Dependabot pull requests once CI runs (#12 is a major TypeScript upgrade).
 
 ## Security follow-ups (docs/security-audit.md)
+
+- [ ] Publish a GitHub security advisory for PR-09 (High, affects 0.2.1 and earlier, patched in 0.2.2).
 
 - [ ] Protect release tags: a ruleset for `v*` tags so only the owner can create, move or delete them (users run
       whatever `v0` points at).
