@@ -1,0 +1,110 @@
+name: prodready
+description: Score how ready your repository is for production, comment on pull requests and gate the build.
+author: techvaness
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  path:
+    description: Repository folder to scan.
+    default: .
+  fail-on:
+    description: Fail the job on findings at or above this level (fail, warn or never).
+    default: fail
+  comment:
+    description: Post the report as one pull request comment, updated on every push (true or false).
+    default: 'true'
+  changed:
+    description: On pull requests, only report file-level findings in files the pull request changes (true or false). Needs actions/checkout with fetch-depth 0.
+    default: 'false'
+  sarif:
+    description: Write prodready.sarif for github/codeql-action/upload-sarif (true or false).
+    default: 'false'
+  version:
+    description: prodready-cli version to run from npm.
+    default: latest
+  github-token:
+    description: Token used to post the pull request comment.
+    default: ${{ github.token }}
+
+outputs:
+  score:
+    description: Overall score from 0 to 100.
+    value: ${{ steps.scan.outputs.score }}
+  grade:
+    description: Letter grade from A to F.
+    value: ${{ steps.scan.outputs.grade }}
+  sarif-file:
+    description: Path of the SARIF file when sarif is true.
+    value: ${{ steps.scan.outputs.sarif-file }}
+
+runs:
+  using: composite
+  steps:
+    - id: scan
+      shell: bash
+      # Inputs reach the script only through env, never through expression interpolation, so a crafted
+      # input or branch name cannot inject shell code.
+      env:
+        PR_PATH: ${{ inputs.path }}
+        PR_FAIL_ON: ${{ inputs.fail-on }}
+        PR_COMMENT: ${{ inputs.comment }}
+        PR_CHANGED: ${{ inputs.changed }}
+        PR_SARIF: ${{ inputs.sarif }}
+        PR_VERSION: ${{ inputs.version }}
+        GH_TOKEN: ${{ inputs.github-token }}
+      run: |
+        set -euo pipefail
+        out="$RUNNER_TEMP/prodready"
+        mkdir -p "$out"
+        args=("$PR_PATH" --fail-on never)
+        if [ "$PR_CHANGED" = "true" ] && [ -n "${GITHUB_BASE_REF:-}" ]; then
+          args+=(--changed "origin/$GITHUB_BASE_REF")
+        fi
+        cli() { npx --yes "prodready-cli@$PR_VERSION" "$@"; }
+
+        cli "${args[@]}" --format json > "$out/report.json"
+        cli "${args[@]}" --format markdown > "$out/report.md"
+        cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+        score=$(node -p "require(process.argv[1]).score" "$out/report.json")
+        grade=$(node -p "require(process.argv[1]).grade" "$out/report.json")
+        echo "score=$score" >> "$GITHUB_OUTPUT"
+        echo "grade=$grade" >> "$GITHUB_OUTPUT"
+
+        if [ "$PR_SARIF" = "true" ]; then
+          cli "${args[@]}" --format sarif --output prodready.sarif > /dev/null
+          echo "sarif-file=prodready.sarif" >> "$GITHUB_OUTPUT"
+        fi
+
+        pr=""
+        if [ -f "${GITHUB_EVENT_PATH:-}" ]; then
+          pr=$(node -p "(require(process.argv[1]).pull_request || {}).number || ''" "$GITHUB_EVENT_PATH")
+        fi
+        if [ "$PR_COMMENT" = "true" ] && [ -n "$pr" ]; then
+          { echo '<!-- prodready -->'; cat "$out/report.md"; } > "$out/comment.md"
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/issues/$pr/comments" --paginate \
+            --jq '[.[] | select(.body | startswith("<!-- prodready -->")) | .id] | first // empty' 2>/dev/null \
+            | head -n 1 || true)
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existing" -F "body=@$out/comment.md" > /dev/null \
+              || echo "::warning::prodready could not update its pull request comment (token permissions?)"
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$pr/comments" -F "body=@$out/comment.md" > /dev/null \
+              || echo "::warning::prodready could not comment on the pull request (forks have read-only tokens)"
+          fi
+        fi
+
+    - shell: bash
+      env:
+        PR_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        set -euo pipefail
+        node -e '
+          const r = require(process.argv[1]);
+          const level = process.argv[2];
+          const bad = level === "never" ? 0 : r.counts.FAIL + (level === "warn" ? r.counts.WARN : 0);
+          console.log(`prodready: ${r.score}/100 (grade ${r.grade}), ${r.counts.FAIL} failed, ${r.counts.WARN} warnings`);
+          if (bad) { console.log(`::error::prodready found ${bad} finding(s) at or above --fail-on ${level}`); process.exit(1); }
+        ' "$RUNNER_TEMP/prodready/report.json" "$PR_FAIL_ON"
