@@ -13,6 +13,15 @@
     "github-action"
   ],
   "license": "MIT",
+  "author": "techvaness",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/techvaness/ProdReady.git"
+  },
+  "homepage": "https://github.com/techvaness/ProdReady#readme",
+  "bugs": {
+    "url": "https://github.com/techvaness/ProdReady/issues"
+  },
   "type": "module",
   "bin": {
     "prodready": "dist/cli.js"
