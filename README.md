@@ -100,7 +100,7 @@ pie showData
 | 🌿 git | `git/dirty-tree`<br>Clean working tree | Uncommitted changes are invisible to reviewers, CI and backups. |
 | 🌿 git | `git/unpushed`<br>Commits are pushed | Commits that are not on a remote are not backed up and not reviewed. |
 | 🌿 git | `git/branches`<br>No branch sprawl | Many half-finished branches are how work gets lost or merged in a broken state. |
-| 🌿 git | `git/huge-commits`<br>Reviewable commits | Commits that add thousands of lines cannot be reviewed or reverted safely. |
+| 🌿 git | `git/huge-commits`<br>Reviewable commits | Commits that add thousands of lines (lockfiles and generated files aside) cannot be reviewed or reverted safely. |
 | ⚙️ ci | `ci/present`<br>CI pipeline exists | Without CI, nothing stops a broken change from reaching production. |
 | ⚙️ ci | `ci/runs-tests`<br>CI runs the tests | A pipeline that only builds will happily ship code that fails its own tests. |
 | ⚙️ ci | `ci/deploy-gated`<br>Deploys wait for tests | A deploy that does not wait for tests ships whatever was pushed, green or not. |

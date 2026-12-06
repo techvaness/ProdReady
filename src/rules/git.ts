@@ -1,5 +1,15 @@
 import type { Check, Rule } from '../types.js';
 
+/** Lockfiles, snapshots and build output do not make a commit hard to review. */
+const GENERATED_RE = new RegExp(
+  [
+    '(^|/)(package-lock[.]json|pnpm-lock[.]yaml|yarn[.]lock|bun[.]lockb?|composer[.]lock|poetry[.]lock|uv[.]lock|Cargo[.]lock|go[.]sum)$',
+    '[.]snap$',
+    '[.]min[.](js|css)$',
+    '(^|/)(dist|build|vendor)/',
+  ].join('|'),
+);
+
 const BRANCH_EXEMPT = new Set(['main', 'master', 'develop']);
 
 export const gitRepo: Rule = {
@@ -101,17 +111,21 @@ export const gitHugeCommits: Rule = {
   id: 'git/huge-commits',
   area: 'git',
   title: 'Reviewable commits',
-  description: 'Commits that add thousands of lines cannot be reviewed or reverted safely.',
+  description:
+    'Commits that add thousands of lines (lockfiles and generated files aside) cannot be reviewed or reverted safely.',
   run(ctx) {
     if (!ctx.isGitRepo) return [];
-    const log = ctx.git(['log', '-30', '--shortstat', '--format=%h %s']);
+    const log = ctx.git(['log', '-30', '--numstat', '--format=@@%h']);
     if (!log.ok || !log.stdout) return [];
     const big: string[] = [];
-    let last = '';
-    for (const line of log.stdout.split('\n')) {
-      const m = /(\d+) insertions?/.exec(line);
-      if (m && Number(m[1]) > 2000) big.push(`${last.split(' ')[0]} (+${m[1]})`);
-      else if (line.trim() && !line.includes('changed')) last = line;
+    for (const commit of log.stdout.split('@@').filter(Boolean)) {
+      const [sha, ...rows] = commit.trim().split(/\r?\n/);
+      let added = 0;
+      for (const row of rows) {
+        const [ins, , file] = row.split(/\t/);
+        if (file && !GENERATED_RE.test(file)) added += Number(ins) || 0;
+      }
+      if (added > 2000) big.push(`${sha} (+${added})`);
     }
     if (!big.length) return [{ status: 'PASS', message: 'Recent commits are a reviewable size.' }];
     return [

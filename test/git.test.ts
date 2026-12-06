@@ -66,3 +66,10 @@ describe('git/huge-commits', () => {
     expect(statuses(gitHugeCommits, makeRepo({ 'a.txt': 'x\n' }, { git: true }))).toEqual(['PASS']);
   });
 });
+
+describe('git/huge-commits ignores generated files', () => {
+  it('does not count lockfiles', () => {
+    const root = makeRepo({ 'package-lock.json': 'x\n'.repeat(5000), 'a.txt': 'x\n' }, { git: true });
+    expect(statuses(gitHugeCommits, root)).toEqual(['PASS']);
+  });
+});
