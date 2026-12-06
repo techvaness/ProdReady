@@ -17,10 +17,14 @@ export function markdown(result: ScanResult): string {
     if (a.score === null) continue;
     out.push(`| ${a.area} | ${a.score} | ${a.fail} | ${a.warn} | ${a.pass} |`);
   }
-  const issues = result.findings.filter((f) => f.status === 'FAIL' || f.status === 'WARN');
+  const issues = result.findings.filter((f) => (f.status === 'FAIL' || f.status === 'WARN') && !f.suppressed);
   out.push('');
+  if (result.suppressed) {
+    out.push(`_${result.suppressed} known or out-of-scope findings are suppressed (baseline or \`--changed\`)._`);
+    out.push('');
+  }
   if (!issues.length) {
-    out.push('All checks pass. 🎉');
+    out.push(result.suppressed ? 'No new findings. 🎉' : 'All checks pass. 🎉');
     return out.join('\n');
   }
   out.push('<details open><summary><b>What to fix</b></summary>');

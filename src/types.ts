@@ -22,6 +22,11 @@ export interface Check {
 export interface Finding extends Check {
   ruleId: string;
   area: Area;
+  /**
+   * Set when the finding is known (`baseline`) or outside the files changed on this branch (`unchanged`).
+   * Suppressed findings still count in the score, but do not fail the build and are hidden by default.
+   */
+  suppressed?: 'baseline' | 'unchanged';
 }
 
 export interface Rule {
@@ -59,5 +64,8 @@ export interface ScanResult {
   score: number;
   grade: 'A' | 'B' | 'C' | 'D' | 'F';
   areas: AreaScore[];
+  /** Findings per status, not counting suppressed ones. */
   counts: Record<Status, number>;
+  /** How many WARN and FAIL findings the baseline or --changed suppressed. */
+  suppressed: number;
 }

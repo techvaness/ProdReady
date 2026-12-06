@@ -58,6 +58,20 @@ describe('cli', () => {
     expect(run('scan', makeRepo(SOME_SOURCE)).code).toBe(1);
   });
 
+  it('records a baseline, then passes until something new appears', () => {
+    const root = makeRepo(SOME_SOURCE);
+    expect(run(root).code).toBe(1);
+    expect(run(root, '--update-baseline').out).toMatch(/Recorded \d+ known findings/);
+    const quiet = run(root);
+    expect(quiet.code).toBe(0);
+    expect(quiet.out).toContain('suppressed');
+    expect(run(root, '--no-baseline').code).toBe(1);
+  });
+
+  it('exits 2 when --changed has no git history to compare with', () => {
+    expect(run(makeRepo({}), '--changed').code).toBe(2);
+  });
+
   it('lists rules', () => {
     expect(run('--list-rules').out).toContain('ci/runs-tests');
   });

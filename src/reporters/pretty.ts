@@ -33,21 +33,23 @@ export function pretty(result: ScanResult, verbose = false): string {
   for (const area of AREAS) {
     const s = result.areas.find((a) => a.area === area);
     const items = result.findings
-      .filter((f) => f.area === area && (verbose || f.status !== 'PASS'))
+      .filter((f) => f.area === area && (verbose || (f.status !== 'PASS' && !f.suppressed)))
       .sort((a, b) => ORDER[a.status] - ORDER[b.status]);
     if (!s || s.score === null) continue;
     const head = `  ${pc.bold(area.padEnd(14))}${scoreColor(s.score)(bar(s.score, 10))} ${String(s.score).padStart(3)}`;
     out.push(head + (items.length ? '' : pc.dim('  all checks pass')));
     for (const f of items) {
       const where = f.file && !f.message.includes(f.file) ? pc.dim(`  ${f.file}${f.line ? `:${f.line}` : ''}`) : '';
-      out.push(`    ${paint(f.status, `${ICON[f.status]} ${f.status.padEnd(4)}`)} ${f.message}${where}`);
-      if (f.fix && f.status !== 'PASS') out.push(`           ${pc.dim(`fix: ${f.fix}`)}`);
+      const tag = f.suppressed ? pc.dim(f.suppressed === 'baseline' ? '  (baseline)' : '  (unchanged file)') : '';
+      out.push(`    ${paint(f.status, `${ICON[f.status]} ${f.status.padEnd(4)}`)} ${f.message}${where}${tag}`);
+      if (f.fix && f.status !== 'PASS' && !f.suppressed) out.push(`           ${pc.dim(`fix: ${f.fix}`)}`);
     }
     out.push('');
   }
   const { FAIL, WARN, PASS } = result.counts;
   out.push(
     `  ${pc.red(`${FAIL} failed`)} ${pc.dim('·')} ${pc.yellow(plural(WARN, 'warning'))} ${pc.dim('·')} ${pc.green(`${PASS} passed`)}` +
+      (result.suppressed ? ` ${pc.dim('·')} ${pc.dim(`${result.suppressed} suppressed (-v to show)`)}` : '') +
       pc.dim('   leads, not verdicts: check the code before acting'),
   );
   out.push('');

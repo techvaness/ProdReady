@@ -2,6 +2,7 @@
 import { existsSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { Command, Option } from 'commander';
+import { BASELINE_FILE, BaselineError, writeBaseline } from './baseline.js';
 import { CONFIG_FILE, ConfigError, starterConfig } from './config.js';
 import { ScanError, VERSION, exitCode, scan, type FailOn } from './engine.js';
 import { json } from './reporters/json.js';
@@ -16,6 +17,9 @@ interface ScanFlags {
   failOn: FailOn;
   verbose?: boolean;
   listRules?: boolean;
+  baseline: boolean;
+  updateBaseline?: boolean;
+  changed?: boolean | string;
 }
 
 /** Prints a user error and exits with 2, the usage error code. */
@@ -31,9 +35,17 @@ function runScan(dir: string, opts: ScanFlags): void {
   }
   let result: ScanResult;
   try {
-    result = scan(dir);
+    if (opts.updateBaseline) {
+      const fresh = scan(dir, { baseline: false });
+      const n = writeBaseline(fresh.root, fresh.findings);
+      process.stdout.write(
+        `Recorded ${n} known findings in ${BASELINE_FILE}. They no longer fail the build; new ones still do.\n`,
+      );
+      return;
+    }
+    result = scan(dir, { baseline: opts.baseline, changed: opts.changed });
   } catch (e) {
-    if (e instanceof ScanError || e instanceof ConfigError) return usageError(e.message);
+    if (e instanceof ScanError || e instanceof ConfigError || e instanceof BaselineError) return usageError(e.message);
     throw e;
   }
   const format = opts.json ? 'json' : opts.format;
@@ -79,6 +91,9 @@ program
   )
   .option('-v, --verbose', 'show passing checks too')
   .option('--list-rules', 'list every rule and exit')
+  .option('--changed [base]', 'only report findings in files changed since the merge-base with base (default: main)')
+  .option('--no-baseline', `ignore ${BASELINE_FILE}`)
+  .option('--update-baseline', `record the current findings as known in ${BASELINE_FILE}`)
   .action((dir: string | undefined, opts: ScanFlags) => runScan(dir ?? '.', opts));
 
 program
