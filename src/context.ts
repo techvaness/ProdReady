@@ -148,20 +148,16 @@ export class RepoContext {
     }
   }
 
-  /** Runs a read-only git command in the repository. Never throws. */
+  /**
+   * Runs a read-only git command in the repository. Never throws, and never runs a command the repository's
+   * own `.git/config` names (see `gitEnv`).
+   */
   git(args: string[]): GitResult {
-    try {
-      const stdout = execFileSync('git', args, {
-        cwd: this.root,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-        timeout: 60_000,
-        maxBuffer: 32 * 1024 * 1024,
-      });
-      return { ok: true, stdout: stdout.trim() };
-    } catch {
-      return { ok: false, stdout: '' };
-    }
+    return runGit(
+      this.root,
+      args,
+      this.once('gitEnv', () => gitEnv(this.root)),
+    );
   }
 
   get isGitRepo(): boolean {
@@ -202,6 +198,56 @@ export class RepoContext {
     if (!this.memo.has(key)) this.memo.set(key, compute());
     return this.memo.get(key) as T;
   }
+}
+
+function runGit(cwd: string, args: string[], env: NodeJS.ProcessEnv): GitResult {
+  try {
+    const stdout = execFileSync('git', args, {
+      cwd,
+      env,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: 60_000,
+      maxBuffer: 32 * 1024 * 1024,
+    });
+    return { ok: true, stdout: stdout.trim() };
+  } catch {
+    return { ok: false, stdout: '' };
+  }
+}
+
+/** Settings that make git run a program, and that no command prodready runs needs. */
+const NO_PROGRAMS: [string, string][] = [
+  ['core.fsmonitor', 'false'],
+  ['log.showSignature', 'false'],
+  ['diff.external', ''],
+];
+/** Per-driver program settings, which can only be switched off by name. */
+const DRIVER_PROGRAMS = '^(filter|diff|merge)[.].+[.](clean|smudge|process|textconv|command|driver)$';
+
+/**
+ * The environment for git commands. Git trusts a repository's `.git/config` completely, and a folder from an
+ * archive or a share can carry one whose `core.fsmonitor` or filter drivers run arbitrary programs on
+ * `git ls-files` or `git diff`. Configuration passed through `GIT_CONFIG_COUNT` outranks every config file,
+ * so these settings switch those programs off. They are passed by environment rather than `-c`, which would
+ * misread a driver name that contains `=`.
+ */
+function gitEnv(root: string): NodeJS.ProcessEnv {
+  const settings = [...NO_PROGRAMS];
+  const listed = runGit(root, ['config', '-z', '--name-only', '--get-regexp', DRIVER_PROGRAMS], withConfig(settings));
+  for (const name of listed.stdout.split(String.fromCharCode(0))) if (name) settings.push([name, '']);
+  return withConfig(settings);
+}
+
+function withConfig(settings: [string, string][]): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...process.env, GIT_TERMINAL_PROMPT: '0' };
+  const first = Number(env.GIT_CONFIG_COUNT) || 0; // keep any the user already set
+  settings.forEach(([key, value], i) => {
+    env[`GIT_CONFIG_KEY_${first + i}`] = key;
+    env[`GIT_CONFIG_VALUE_${first + i}`] = value;
+  });
+  env.GIT_CONFIG_COUNT = String(first + settings.length);
+  return env;
 }
 
 function safeRealpath(p: string): string | undefined {

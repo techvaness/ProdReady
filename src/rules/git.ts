@@ -43,7 +43,7 @@ export const gitDirtyTree: Rule = {
   description: 'Uncommitted changes are invisible to reviewers, CI and backups.',
   run(ctx) {
     if (!ctx.isGitRepo) return [];
-    const n = lines(ctx.git(['status', '--porcelain']).stdout).length;
+    const n = lines(ctx.git(['status', '--porcelain', '--ignore-submodules=all']).stdout).length;
     if (!n) return [{ status: 'PASS', message: 'Working tree is clean.' }];
     return [
       { status: 'WARN', message: `${n} uncommitted or untracked paths.`, fix: 'Commit, ignore or discard them.' },

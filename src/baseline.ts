@@ -63,7 +63,7 @@ export function changedFiles(ctx: RepoContext, base?: string): Set<string> {
   }
   const mergeBase = ctx.git(['merge-base', 'HEAD', ref]);
   if (!mergeBase.ok) throw new BaselineError(`--changed: "${ref}" shares no history with HEAD.`);
-  const diff = ctx.git(['diff', '--name-only', '--relative', mergeBase.stdout]).stdout;
+  const diff = ctx.git(['diff', '--name-only', '--relative', '--ignore-submodules=all', mergeBase.stdout]).stdout;
   const untracked = ctx.git(['ls-files', '--others', '--exclude-standard']).stdout;
   return new Set(`${diff}\n${untracked}`.split('\n').filter(Boolean));
 }
